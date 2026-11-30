@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { LogoMark } from "@/components/logo";
+import { Wordmark } from "@/components/logo";
 import { WalletButton } from "@/components/wallet-button";
 
 type Surface = "dark" | "light";
@@ -72,8 +72,7 @@ export function SiteNav() {
     >
       <div className="page-grid flex h-[var(--nav-h)] items-center justify-between gap-4">
         <Link href="/" aria-label="Foundry home" className="inline-flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <LogoMark tone={dark ? "molten" : "charcoal"} className="size-8" />
-          <span className="text-[1.2rem] leading-none font-semibold tracking-[-0.04em]">Foundry</span>
+          <Wordmark tone={dark ? "molten" : "charcoal"} />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
@@ -81,7 +80,7 @@ export function SiteNav() {
             <Link
               key={l.href}
               href={l.href}
-              className="relative font-mono text-[0.72rem] tracking-[0.14em] uppercase opacity-75 transition-opacity after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-molten after:transition-transform hover:opacity-100 hover:after:scale-x-100"
+              className="relative text-[0.85rem] font-medium opacity-90 transition-opacity after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-molten after:transition-transform hover:opacity-100 hover:after:scale-x-100"
             >
               {l.label}
             </Link>
@@ -94,10 +93,10 @@ export function SiteNav() {
           </div>
           <Link
             href="/build"
-            className="hidden h-10 items-center gap-1.5 rounded-md bg-molten px-4 text-sm font-semibold text-carbon transition-[filter] hover:brightness-110 sm:inline-flex"
+            className="btn-molten hidden h-10 px-4 text-sm sm:inline-flex"
           >
-            Start forging
-            <ArrowUpRight className="size-4" />
+            Start Forging
+            <ArrowUpRight className="size-3.5" strokeWidth={2.4} />
           </Link>
           <button
             type="button"
@@ -131,9 +130,9 @@ export function SiteNav() {
             <Link
               href="/build"
               onClick={() => setOpen(false)}
-              className="flex h-14 items-center justify-center gap-2 rounded-md bg-molten text-base font-semibold text-carbon"
+              className="btn-molten h-14 text-base"
             >
-              Start forging <ArrowUpRight className="size-5" />
+              Start Forging <ArrowUpRight className="size-5" />
             </Link>
           </div>
         </div>

@@ -27,7 +27,7 @@ export default async function ExplorePage() {
             <div className="grid place-items-center rounded-md border border-dashed border-foreground/30 px-6 py-16 text-center">
               <p className="display-section !text-4xl sm:!text-5xl">Nothing published <em>yet.</em></p>
               <p className="mt-4 max-w-sm text-sm text-muted-foreground">Projects appear here after their owners publish them. See the examples on the home page, or build one.</p>
-              <Link href="/build" className="mt-6 inline-flex h-12 items-center gap-2 rounded-md bg-orange px-7 text-sm font-semibold text-charcoal hover:brightness-110">
+              <Link href="/build" className="mt-6 btn-molten h-12 px-7 text-sm">
                 Start building <ArrowUpRight className="size-4" />
               </Link>
             </div>

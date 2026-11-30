@@ -16,9 +16,9 @@ export function SiteFrame({ children, flush = false }: { children: React.ReactNo
       <main id="content" className={flush ? "" : "pt-[var(--nav-h)]"}>
         {children}
       </main>
-      <footer data-tone="charcoal" className="tone-charcoal carbon-surface relative border-t border-ash/12">
+      <footer data-tone="charcoal" className="tone-charcoal relative border-t border-ash/10 bg-[#0d0e0c]">
         <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-molten to-transparent opacity-70" />
-        <div className="page-grid grid gap-12 py-16 md:grid-cols-12">
+        <div className="page-grid grid gap-12 py-14 md:grid-cols-12">
           <div className="md:col-span-5">
             <Wordmark tone="molten" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -69,7 +69,7 @@ function FooterColumn({
 }) {
   return (
     <div className="md:col-span-2">
-      <p className="eyebrow">{title}</p>
+      <p className="text-sm font-semibold text-ash">{title}</p>
       <ul className="mt-5 space-y-3 text-sm">
         {items.map(([href, label]) => (
           <li key={href}>

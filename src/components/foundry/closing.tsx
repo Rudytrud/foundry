@@ -1,30 +1,23 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { FoundryMedia } from "@/components/foundry/media";
-import { FinishedCasting } from "@/components/foundry/station-scenes";
+import { ArrowUpRight } from "lucide-react";
+import { Art } from "@/components/foundry/art";
 
-/** Closing CTA: the finished casting from the last station, same room and light as the hero. */
+/** Closing: closing-ingot.png left, copy and the orange CTA right. */
 export function Closing() {
   return (
-    <section data-tone="charcoal" className="tone-charcoal carbon-surface relative isolate overflow-hidden border-t border-ash/12">
-      <div aria-hidden className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]">
-        <FoundryMedia slot="closing" fallback={<FinishedCasting />} className="absolute inset-0" />
+    <section data-tone="charcoal" className="tone-charcoal relative isolate overflow-hidden border-t border-ash/10 bg-carbon">
+      <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full max-lg:h-[22rem] max-lg:bottom-auto lg:w-[62%]">
+        <Art name="closing-ingot" className="size-full object-cover object-[30%_60%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_55%,#111210_100%)] max-lg:bg-[linear-gradient(180deg,transparent_50%,#111210_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-carbon to-transparent" />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_18_16/0.85),rgb(17_18_16/0.2)_55%,transparent)]" />
-      <div className="page-grid relative flex min-h-[78svh] flex-col justify-end py-[var(--section-y)]">
-        <p className="eyebrow flex items-center gap-3 !text-ash/70"><span className="inline-block size-1.5 bg-molten" />05 — Launch</p>
-        <h2 className="display-hero mt-6 text-ash">
-          Your idea
-          <br />
-          <span className="molten-text">is next.</span>
-        </h2>
-        <p className="mt-6 max-w-md text-lg text-ash/75">Enter the Foundry.</p>
-        <div>
-          <Link
-            href="/build"
-            className="mt-9 inline-flex h-14 items-center gap-2 rounded-md bg-molten px-8 text-base font-semibold text-carbon shadow-[0_24px_60px_-20px_rgb(255_81_0/0.7)] transition-[filter,transform] hover:brightness-110 active:translate-y-px"
-          >
-            Start forging <ArrowRight className="size-5" strokeWidth={2.4} />
+      <div className="page-grid grid min-h-[30rem] items-center lg:min-h-[34rem] lg:grid-cols-[1fr_1fr]">
+        <div className="max-lg:h-[16rem] lg:order-none" aria-hidden />
+        <div className="py-14 text-center lg:py-20">
+          <h2 className="display-section !text-[clamp(2.4rem,4.4vw,4.2rem)]">Your idea is next.</h2>
+          <p className="mt-4 text-lg text-ash/85">Enter the Foundry.</p>
+          <Link href="/build" className="btn-molten mt-8 h-14 px-9 text-base shadow-[0_24px_60px_-20px_rgb(255_81_0/0.7)]">
+            Start Forging <ArrowUpRight className="size-4" strokeWidth={2.4} aria-hidden />
           </Link>
         </div>
       </div>

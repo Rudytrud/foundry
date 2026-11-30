@@ -17,22 +17,17 @@ export function SectionHead({
   tag?: string;
 }) {
   return (
-    <div className="grid items-end gap-x-6 gap-y-6 lg:grid-cols-12">
-      <div className="lg:col-span-8">
-        <p className="eyebrow flex items-center gap-3 !text-ash/70">
-          <span className="inline-block size-1.5 bg-molten" />
-          {n} — {name}
-        </p>
-        <h2 className="display-section mt-6 text-ash">
-          {title}
-          <br />
-          <span className="molten-text">{accent}</span>
-        </h2>
-      </div>
-      <div className="lg:col-span-4">
-        {children ? <p className="max-w-sm text-base leading-relaxed text-ash/70">{children}</p> : null}
-        {tag ? <ExampleTag className={children ? "mt-5" : ""}>{tag}</ExampleTag> : null}
-      </div>
+    <div className="max-w-xl">
+      <p className="kicker">
+        {n} / {name}
+      </p>
+      <h2 className="display-section mt-5">
+        {title}
+        <br />
+        {accent}
+      </h2>
+      {children ? <p className="mt-5 max-w-sm text-base leading-relaxed text-ash/80">{children}</p> : null}
+      {tag ? <ExampleTag className="mt-5">{tag}</ExampleTag> : null}
     </div>
   );
 }

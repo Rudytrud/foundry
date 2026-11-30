@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Wallet } from "lucide-react";
 import { shortAddress } from "@/lib/format";
 
 export function WalletButton() {
@@ -33,9 +34,10 @@ export function WalletButton() {
       <button
         type="button"
         onClick={() => void connect()}
-        className="h-10 rounded-md border border-current/35 px-4 text-sm font-semibold transition-colors hover:border-current hover:bg-current/10"
+        className="inline-flex h-10 items-center gap-2 rounded-lg border border-ash/25 bg-carbon/60 px-4 text-sm font-semibold text-ash transition-colors hover:border-ash/60 hover:bg-ash/8"
       >
-        {address ? shortAddress(address) : "Connect wallet"}
+        <Wallet className="size-4" strokeWidth={1.8} aria-hidden />
+        {address ? shortAddress(address) : "Connect Wallet"}
       </button>
       {message ? (
         <p role="status" className="absolute right-0 z-10 mt-2 w-64 rounded-md border border-charcoal/20 bg-ivory p-3 text-xs text-charcoal">

@@ -1,9 +1,9 @@
 import { Assembly } from "@/components/foundry/assembly";
 import { Closing } from "@/components/foundry/closing";
-import { ForgeLine } from "@/components/foundry/forge-line";
+import { Forge } from "@/components/foundry/forge";
 import { Hero } from "@/components/foundry/hero";
 import { Output, type Persistence } from "@/components/foundry/output";
-import { Runner, SectionHead } from "@/components/foundry/section";
+import { SectionHead } from "@/components/foundry/section";
 import { SiteFrame } from "@/components/site-frame";
 import { isIntegrationError } from "@/lib/errors";
 import { isSupabaseConfigured } from "@/lib/integrations";
@@ -16,7 +16,7 @@ export default async function HomePage() {
   let projects: Project[] = [];
   let error: string | null = null;
   try {
-    projects = (await (await getProjectStore()).listPublished()).slice(0, 4);
+    projects = (await (await getProjectStore()).listPublished()).slice(0, 3);
   } catch (caught) {
     error = isIntegrationError(caught) ? caught.message : "Projects could not be loaded.";
   }
@@ -26,43 +26,23 @@ export default async function HomePage() {
     <SiteFrame flush>
       <Hero />
 
-      <section id="forge" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
-        <div className="page-grid pt-[var(--section-y)]">
-          <Runner />
-          <div className="mt-10">
-            <SectionHead n="02" name="The Forge" title="Ideas in." accent="Projects out.">
-              Six AI agents run in a fixed order. Scroll the line to see what each station makes.
-            </SectionHead>
-          </div>
-          <ForgeLine />
+      <Forge />
+
+      <section id="assembly" data-tone="charcoal" className="tone-charcoal relative scroll-mt-[var(--nav-h)] overflow-hidden border-t border-ash/10 bg-carbon">
+        <div className="page-grid grid items-center gap-10 py-[var(--section-y)] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 lg:py-20">
+          <SectionHead n="03" name="The Assembly" title="Built with" accent="purpose.">
+            More than a token. Foundry creates a complete project with real utility.
+          </SectionHead>
+          <Assembly />
         </div>
       </section>
 
-      <section id="assembly" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
-        <div className="page-grid section-y">
-          <Runner />
-          <div className="mt-10">
-            <SectionHead n="03" name="The Assembly" title="Built with" accent="purpose." tag="Demonstrations · example projects">
-              Not just a token. Identity, website, a working utility and launch assets, from one prompt.
-            </SectionHead>
-          </div>
-          <div className="mt-12">
-            <Assembly />
-          </div>
-        </div>
-      </section>
-
-      <section id="showcase" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
-        <div className="page-grid section-y">
-          <Runner />
-          <div className="mt-10">
-            <SectionHead n="04" name="The Output" title="Forged by" accent="Foundry.">
-              Finished projects that their owners have published. Live data only.
-            </SectionHead>
-          </div>
-          <div className="mt-12">
-            <Output projects={projects} error={error} persistence={persistence} />
-          </div>
+      <section id="showcase" data-tone="charcoal" className="tone-charcoal relative scroll-mt-[var(--nav-h)] border-t border-ash/10 bg-carbon">
+        <div className="page-grid grid items-center gap-10 py-[var(--section-y)] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 lg:py-20">
+          <SectionHead n="04" name="The Output" title="Forged by" accent="Foundry.">
+            Live projects built, published and running on Solana.
+          </SectionHead>
+          <Output projects={projects} error={error} persistence={persistence} />
         </div>
       </section>
 
