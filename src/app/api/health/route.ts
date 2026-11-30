@@ -50,8 +50,8 @@ export async function GET() {
       state: "ok",
       detail:
         store.mode === "supabase"
-          ? "Read a page of published casts from Supabase."
-          : "Read published casts from the local file store. This is not Supabase.",
+          ? "Read a page of published projects from Supabase."
+          : "Read published projects from the local file store. This is not Supabase.",
     };
   } catch (error) {
     persistence = {

@@ -4,14 +4,19 @@
 
 
 @theme inline {
-  --font-sans: var(--font-inter), "Inter Tight", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-orange: var(--orange);
+  --color-orange-2: var(--orange-2);
+  --color-charcoal: var(--charcoal);
+  --color-ivory: var(--ivory);
+  --color-silver: var(--silver);
   --radius-pill: 999px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-display: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-geist), system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --color-ink: var(--ink);
   --color-stone: var(--stone);
@@ -57,44 +62,98 @@
 }
 
 
+/* ───────── Industrial Orange tokens ─────────
+   Brand: --orange #FF5500, --orange-2 #FF8A3D, --charcoal #181818, --ivory #F5F1E9, --silver #A5A5A5.
+   Sections set data-tone + .tone-* which re-point the semantic tokens below. */
 :root {
-  --ink: #0E0E0C;
-  --stone: #F4F2EE;
-  --surface: #ECE9E3;
-  --hairline: rgb(14 14 12 / 0.12);
-  --forge: #C2410C;
-  --background: #F4F2EE;
-  --foreground: #0E0E0C;
-  --card: #F8F6F2;
-  --card-foreground: #0E0E0C;
-  --popover: #F8F6F2;
-  --popover-foreground: #0E0E0C;
-  --primary: #0E0E0C;
-  --primary-foreground: #F4F2EE;
-  --secondary: #ECE9E3;
-  --secondary-foreground: #0E0E0C;
-  --muted: #ECE9E3;
-  --muted-foreground: #5F5C56;
-  --accent: #ECE9E3;
-  --accent-foreground: #0E0E0C;
-  --destructive: #9f2d2d;
-  --border: rgb(14 14 12 / 0.12);
-  --input: rgb(14 14 12 / 0.22);
-  --ring: #0E0E0C;
-  --chart-1: #0E0E0C;
-  --chart-2: #5F5C56;
-  --chart-3: #8C8982;
-  --chart-4: #B9B5AC;
-  --chart-5: #C2410C;
-  --radius: 0.75rem;
-  --sidebar: #F4F2EE;
-  --sidebar-foreground: #0E0E0C;
-  --sidebar-primary: #0E0E0C;
-  --sidebar-primary-foreground: #F4F2EE;
-  --sidebar-accent: #ECE9E3;
-  --sidebar-accent-foreground: #0E0E0C;
-  --sidebar-border: rgb(14 14 12 / 0.12);
-  --sidebar-ring: #0E0E0C;
+  --orange: #FF5500;
+  --orange-2: #FF8A3D;
+  --charcoal: #181818;
+  --ivory: #F5F1E9;
+  --silver: #A5A5A5;
+
+  /* legacy aliases (v1 class names still used across pages) */
+  --ink: var(--charcoal);
+  --stone: var(--ivory);
+  --surface: #EBE5D9;
+  --forge: var(--orange);
+
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
+  --hairline: rgb(24 24 24 / 0.14);
+  --em: #D93F00;
+  --card: #FBF9F4;
+  --card-foreground: var(--charcoal);
+  --popover: #FBF9F4;
+  --popover-foreground: var(--charcoal);
+  --primary: var(--orange);
+  --primary-foreground: var(--charcoal);
+  --secondary: #EBE5D9;
+  --secondary-foreground: var(--charcoal);
+  --muted: #EBE5D9;
+  --muted-foreground: #5E5A52;
+  --accent: #FFE3D2;
+  --accent-foreground: var(--charcoal);
+  --destructive: #B3261E;
+  --border: rgb(24 24 24 / 0.14);
+  --input: rgb(24 24 24 / 0.3);
+  --ring: var(--orange);
+  --chart-1: #FF5500;
+  --chart-2: #FF8A3D;
+  --chart-3: #181818;
+  --chart-4: #A5A5A5;
+  --chart-5: #5E5A52;
+  --radius: 0.5rem;
+  --sidebar: var(--ivory);
+  --sidebar-foreground: var(--charcoal);
+  --sidebar-primary: var(--orange);
+  --sidebar-primary-foreground: var(--charcoal);
+  --sidebar-accent: #EBE5D9;
+  --sidebar-accent-foreground: var(--charcoal);
+  --sidebar-border: rgb(24 24 24 / 0.14);
+  --sidebar-ring: var(--orange);
+}
+
+/* Section tones: put on a <section data-tone="..."> to flip every semantic token inside. */
+.tone-orange {
+  --background: var(--orange);
+  --foreground: var(--charcoal);
+  --muted-foreground: rgb(24 24 24 / 0.72);
+  --hairline: rgb(24 24 24 / 0.25);
+  --border: rgb(24 24 24 / 0.25);
+  --input: rgb(24 24 24 / 0.4);
+  --card: #E64C00;
+  --muted: #E64C00;
+  --primary: var(--charcoal);
+  --primary-foreground: var(--ivory);
+  --ring: var(--charcoal);
+  --em: var(--ivory);
+  background: var(--orange);
+  color: var(--charcoal);
+}
+.tone-ivory {
+  background: var(--ivory);
+  color: var(--charcoal);
+}
+.tone-charcoal {
+  --background: var(--charcoal);
+  --foreground: var(--ivory);
+  --muted-foreground: rgb(245 241 233 / 0.62);
+  --hairline: rgb(245 241 233 / 0.16);
+  --border: rgb(245 241 233 / 0.16);
+  --input: rgb(245 241 233 / 0.3);
+  --card: #232323;
+  --card-foreground: var(--ivory);
+  --muted: #232323;
+  --secondary: #2B2B2B;
+  --secondary-foreground: var(--ivory);
+  --accent: #2B2B2B;
+  --accent-foreground: var(--ivory);
+  --primary: var(--orange);
+  --primary-foreground: var(--charcoal);
+  --em: var(--orange-2);
+  background: var(--charcoal);
+  color: var(--ivory);
 }
 
 @layer base {
@@ -108,41 +167,44 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "ss01", "ss03";
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: var(--ink);
-    color: var(--stone);
+    background: var(--orange);
+    color: var(--charcoal);
   }
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
   }
 }
 
-/* Editorial type helpers */
+/* Editorial type helpers (Geist, heavy + tight) */
 .font-display {
-  font-family: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 .display-hero {
-  font-family: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  font-size: clamp(3.25rem, 8vw, 8.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  font-weight: 400;
+  font-size: clamp(3.2rem, 8.6vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  font-weight: 700;
 }
 .display-section {
-  font-family: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  font-size: clamp(2.5rem, 5vw, 4.75rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  font-weight: 400;
+  font-size: clamp(2.6rem, 6.2vw, 6rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+.display-hero em,
+.display-section em,
+.font-display em {
+  font-style: normal;
+  color: var(--em);
 }
 .eyebrow {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   line-height: 1;
   letter-spacing: 0.14em;
@@ -153,17 +215,19 @@
 .page-grid {
   margin-inline: auto;
   width: 100%;
-  max-width: 1440px;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  max-width: 1520px;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/* Scroll hint orbit */
-@keyframes spin-slow { to { transform: rotate(360deg); } }
-.spin-slow { animation: spin-slow 18s linear infinite; }
+/* Section-colour transition helper: nav and sections ease between tones */
+.tone-ease { transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease; }
 
-.rise { animation: rise 0.7s ease both; }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+.rise { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -171,3 +235,25 @@
   html { scroll-behavior: auto; }
   .rise, .spin-slow { animation: none; }
 }
+
+/* ───────── How-it-works loops (final state is the base style; reduced motion = static final state) ───────── */
+.hw-type { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: hw-type 7s steps(38, end) infinite; }
+@keyframes hw-type { 0% { max-width: 0; } 45%, 90% { max-width: 40ch; } 100% { max-width: 0; } }
+.hw-chip { animation: hw-chip 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; animation-delay: calc(var(--i) * 0.18s); }
+@keyframes hw-chip {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+  35%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+}
+.hw-tick { animation: hw-tick 7s ease infinite; animation-delay: calc(var(--i) * 0.7s); }
+@keyframes hw-tick { 0%, 6% { opacity: 0.25; } 14%, 90% { opacity: 1; } 100% { opacity: 0.25; } }
+.hw-pulse { animation: hw-pulse 2.4s ease-in-out infinite; }
+@keyframes hw-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 85 0 / 0.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .hw-type, .hw-chip, .hw-tick, .hw-pulse { animation: none !important; }
+}
+
+/* Builder: indeterminate bar for the agent whose request is in flight */
+.ws-bar { animation: ws-bar 1.3s ease-in-out infinite; }
+@keyframes ws-bar { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+@media (prefers-reduced-motion: reduce) { .ws-bar { animation: none; width: 100%; opacity: 0.6; } }

@@ -15,14 +15,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const scores = project.utility === "arcade" ? await store.listScores(project.id) : [];
   return (
     <SiteFrame>
-      <div className="page-grid py-8 lg:py-12">
-        <div className="overflow-hidden rounded-xl border border-hairline">
+      <div data-tone="charcoal" className="tone-charcoal border-b border-hairline">
+        <div className="page-grid flex flex-wrap items-center justify-between gap-2 py-3">
+          <p className="eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-orange" />Published on Foundry · /p/{slug}</p>
+          <p className="eyebrow">{project.launch.mint ? "Token-2022 deployed" : "Token not deployed"}</p>
+        </div>
+      </div>
+      <div className="bg-[#E7E1D4] py-8 lg:py-12">
+        <div className="page-grid">
+        <div className="overflow-hidden rounded-lg border border-charcoal/20 shadow-[0_30px_60px_-30px_rgba(24,24,24,0.45)]">
           <PublicSite
             project={project}
             market={market.listing}
             marketDetail={market.detail}
             scores={scores}
           />
+        </div>
         </div>
       </div>
     </SiteFrame>

@@ -31,7 +31,7 @@ export default async function AccountPage() {
               </div>
             ) : (
               <p>
-                <Link className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href="/login">Sign in</Link> to keep projects on your account.
+                <Link className="underline decoration-current/40 underline-offset-4 hover:decoration-current" href="/login">Sign in</Link> to keep projects on your account.
               </p>
             )
           ) : (
@@ -40,13 +40,13 @@ export default async function AccountPage() {
         </PageHeader>
         <div className="page-grid py-12 lg:py-16">
           <ul className="divide-y divide-hairline border-y border-hairline">
-            {projects.length === 0 ? <li className="py-6 text-sm text-muted-foreground">No projects yet.</li> : null}
+            {projects.length === 0 ? <li className="py-8 text-sm text-muted-foreground">No projects yet. <Link className="text-foreground underline underline-offset-4" href="/build">Start building</Link>.</li> : null}
             {projects.map((project, index) => (
               <li key={project.id}>
-                <Link href={`/build/${project.id}`} className="group flex flex-wrap items-center justify-between gap-3 py-5">
+                <Link href={`/build/${project.id}`} className="group -mx-3 flex flex-wrap items-center justify-between gap-3 px-3 py-5 transition-colors hover:bg-orange/10">
                   <span className="flex items-baseline gap-4">
                     <span className="font-mono text-xs tracking-[0.1em] text-muted-foreground">[{String(index + 1).padStart(2, "0")}]</span>
-                    <span className="font-display text-3xl leading-none group-hover:underline decoration-ink/30 underline-offset-4">
+                    <span className="font-display text-3xl leading-none group-hover:underline decoration-current/40 underline-offset-4">
                       {project.brand?.name || project.preferredName || "Untitled"}
                     </span>
                   </span>

@@ -1,59 +1,27 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { DockNav } from "@/components/dock-nav";
 import { Wordmark } from "@/components/logo";
-import { WalletButton } from "@/components/wallet-button";
+import { SiteNav } from "@/components/site-nav";
 
-const links = [
-  { href: "/explore", label: "Explore" },
-  { href: "/#agents", label: "Agents" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/docs", label: "Docs" },
-];
-
-export function SiteFrame({ children }: { children: React.ReactNode }) {
+export function SiteFrame({ children, flush = false }: { children: React.ReactNode; flush?: boolean }) {
   const social = process.env.NEXT_PUBLIC_X_URL;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <a
         href="#content"
-        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-sm text-stone focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-lg bg-charcoal px-4 py-2 text-sm text-ivory focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
-      <header className="absolute inset-x-0 top-0 z-30">
-        <div className="page-grid flex items-center justify-between gap-4 py-5">
-          <Link href="/" aria-label="Foundry home" className="text-ink">
-            <Wordmark />
-          </Link>
-          <nav aria-label="Primary" className="hidden items-center gap-8 text-sm md:flex">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="text-ink/70 transition-colors hover:text-ink">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-1">
-            <WalletButton />
-            <Link
-              href="/build"
-              className="hidden h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-sm font-medium text-stone transition-colors hover:bg-[#2a2a26] sm:inline-flex"
-            >
-              Start building
-              <ArrowUpRight className="size-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
-      <main id="content" className="pt-[76px]">
+      <SiteNav />
+      <main id="content" className={flush ? "" : "pt-[68px]"}>
         {children}
       </main>
-      <footer className="border-t border-hairline pb-28">
+      <footer data-tone="charcoal" className="tone-charcoal border-t-4 border-orange">
         <div className="page-grid grid gap-12 py-16 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Wordmark />
+            <Wordmark tone="orange" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              From idea to launch. A brand, a site, a utility and a Solana token, from one prompt.
+              Imagine it. Build it. Launch it.
             </p>
           </div>
           <FooterColumn
@@ -85,7 +53,6 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
           <p className="eyebrow">Token-2022 · Solana</p>
         </div>
       </footer>
-      <DockNav />
     </div>
   );
 }
@@ -105,14 +72,14 @@ function FooterColumn({
       <ul className="mt-5 space-y-3 text-sm">
         {items.map(([href, label]) => (
           <li key={href}>
-            <Link href={href as string} className="text-ink/80 hover:text-ink">
+            <Link href={href as string} className="text-foreground/80 transition-colors hover:text-orange">
               {label}
             </Link>
           </li>
         ))}
         {external.map(([href, label]) => (
           <li key={href}>
-            <a href={href} className="text-ink/80 hover:text-ink">
+            <a href={href} className="text-foreground/80 transition-colors hover:text-orange">
               {label}
             </a>
           </li>

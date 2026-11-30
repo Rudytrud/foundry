@@ -208,12 +208,12 @@ export function LaunchPanel({
             : "Ready";
 
   return (
-    <section aria-labelledby="launch-title" className="rounded-xl border border-hairline bg-card">
+    <section aria-labelledby="launch-title" data-tone="charcoal" className="tone-charcoal overflow-hidden rounded-lg border border-charcoal shadow-[0_30px_60px_-30px_rgba(24,24,24,0.55)]">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline p-5 sm:p-6">
         <div>
-          <p className="eyebrow">[Launch] {clusterLabel(cast.cluster)}</p>
-          <h2 id="launch-title" className="mt-3 font-display text-4xl leading-none">
-            Sign the <em className="italic">mint</em>
+          <p className="eyebrow !text-orange">[Launch] Token-2022 · {clusterLabel(cast.cluster)}</p>
+          <h2 id="launch-title" className="display-section mt-3 !text-4xl sm:!text-5xl">
+            Sign the <em>mint</em>
           </h2>
         </div>
         <Badge variant={phase.name === "error" || blocked ? "destructive" : phase.name === "published" ? "default" : "outline"}>
@@ -222,7 +222,7 @@ export function LaunchPanel({
       </div>
       <div className="grid gap-px bg-hairline lg:grid-cols-2">
         <div className="bg-card p-5 sm:p-6">
-          <p className="eyebrow">Transaction</p>
+          <p className="eyebrow !text-orange">Transaction</p>
           <ol className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
             {MINT_STEPS.map((step, index) => (
               <li key={step} className="flex gap-4 py-3">
@@ -235,7 +235,7 @@ export function LaunchPanel({
           {siteWarning ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{siteWarning}</p> : null}
         </div>
         <div className="bg-card p-5 sm:p-6">
-          <p className="eyebrow">Cost</p>
+          <p className="eyebrow !text-orange">Cost</p>
           <div className="mt-4 text-sm leading-relaxed">
             {estimate ? (
               <p>
@@ -267,7 +267,7 @@ export function LaunchPanel({
           <label className="flex items-start gap-3 text-sm">
             <input
               type="checkbox"
-              className="mt-0.5 size-4 accent-ink"
+              className="mt-0.5 size-4 accent-orange"
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
             />
@@ -289,13 +289,13 @@ export function LaunchPanel({
             {phase.name === "working" ? phase.label : "Build, simulate, and sign"}
             {phase.name === "working" ? null : <ArrowUpRight />}
           </Button>
-          <Link href={`/studio/${cast.id}`} className="text-sm underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-            Edit the cast
+          <Link href={`/studio/${cast.id}`} className="text-sm underline decoration-current/40 underline-offset-4 hover:decoration-current">
+            Edit the project
           </Link>
         </div>
         {phase.name === "working" ? (
           <p role="status" className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="size-1.5 animate-pulse rounded-full bg-forge" />
+            <span className="size-1.5 animate-pulse rounded-full bg-orange" />
             {phase.label}
           </p>
         ) : null}
@@ -310,7 +310,7 @@ export function LaunchPanel({
         {phase.name === "published" ? (
           <p role="status" className="mt-5 rounded-lg border border-hairline bg-background p-4 text-sm">
             Recorded after confirmation.{" "}
-            <a className="inline-flex items-center gap-1 underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={explorerTx(phase.signature, cast.cluster)}>
+            <a className="inline-flex items-center gap-1 underline decoration-current/40 underline-offset-4 hover:decoration-current" href={explorerTx(phase.signature, cast.cluster)}>
               View the transaction <ArrowUpRight className="size-3.5" />
             </a>
           </p>

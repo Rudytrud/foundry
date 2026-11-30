@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LaunchPanel } from "@/components/launch-panel";
+import { PageHeader } from "@/components/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import { SiteFrame } from "@/components/site-frame";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -38,11 +40,11 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
   if (cast.status === "published" && cast.mint) {
     return (
       <SiteFrame>
-        <div className="page-grid py-20 lg:py-28">
-          <p className="eyebrow">[Cast] Confirmed</p>
-          <h1 className="display-section mt-5">{cast.name}</h1>
-          <p className="mt-5 text-muted-foreground">This cast is already confirmed.</p>
-          <Link href={`/t/${cast.mint}`} className="mt-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-sm font-medium text-stone hover:bg-[#2a2a26]">
+        <PageHeader eyebrow="[Cast] Confirmed" title={cast.name}>
+          <p>This cast is already confirmed on chain.</p>
+        </PageHeader>
+        <div className="page-grid py-12">
+          <Link href={`/t/${cast.mint}`} className={buttonVariants({ size: "lg" })}>
             Open the token
           </Link>
         </div>
@@ -68,17 +70,17 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
 
   return (
     <SiteFrame>
-      <div className="page-grid grid gap-10 py-14 lg:grid-cols-12 lg:py-20">
+      <PageHeader eyebrow="[Cast] Draft · not deployed" title={cast.name}>
+        <p>{cast.tagline || "Review the details, then sign the Token-2022 mint with your wallet."}</p>
+      </PageHeader>
+      <div className="page-grid grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-xl border border-hairline" />
-          <p className="eyebrow mt-6">[Cast] Draft</p>
-          <h1 className="mt-3 font-display text-5xl leading-none">{cast.name}</h1>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-lg border border-hairline" />
+          <div className="mt-6 flex flex-wrap gap-2">
             <Badge>${cast.ticker}</Badge>
             <Badge variant="outline">{clusterLabel(cast.cluster)}</Badge>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{cast.tagline}</p>
           <p className="mt-3 text-sm leading-relaxed">{cast.description}</p>
           <p className="mt-4 font-mono text-xs text-muted-foreground">
             {formatSupply(cast.supplyBaseUnits, cast.decimals)} · {cast.decimals} decimals

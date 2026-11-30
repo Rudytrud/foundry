@@ -8,7 +8,7 @@ export function CastCard({ cast }: { cast: Cast }) {
   return (
     <Link
       href={href}
-      className="group flex gap-4 rounded-xl border border-hairline bg-card p-3 transition-colors hover:border-ink/40"
+      className="group flex gap-4 rounded-lg border border-hairline bg-card p-3 transition-colors hover:border-orange"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

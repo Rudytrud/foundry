@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { LaunchPanel } from "@/components/launch-panel";
-import { PageHeader } from "@/components/page-header";
 import { PublicSite } from "@/components/public-site";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,7 +56,7 @@ export function Workspace({
   const [bio, setBio] = useState(initial?.content?.bio || "");
   const [introPost, setIntroPost] = useState(initial?.content?.introPost || "");
   const [announcement, setAnnouncement] = useState(initial?.content?.announcement || "");
-  const [panel, setPanel] = useState<"configure" | "preview">("configure");
+  const [panel, setPanel] = useState<"configure" | "preview" | "agents">("configure");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -151,203 +150,321 @@ export function Workspace({
   const cast = project ? toCast(project) : null;
   const stepByAgent = new Map((project?.steps ?? []).map((step) => [step.agent, step]));
   const completed = AGENT_ORDER.filter((agent) => stepByAgent.get(agent)?.status === "completed").length;
+  const running = busy === "Running agents";
+  // While the advance request is in flight, the first agent that has not completed is the one the server is working on.
+  const activeAgent = running ? AGENT_ORDER.find((agent) => stepByAgent.get(agent)?.status !== "completed") : undefined;
+  const title = project?.brand?.name || preferredName || "Untitled project";
 
   return (
-    <>
-      <PageHeader
-        eyebrow="[Build] Project workspace"
-        title={project?.brand?.name || "New"}
-        accent={project?.brand?.name ? undefined : "project"}
-        aside={
-          <p className="eyebrow max-w-[16rem] leading-relaxed lg:text-right">
-            {persistence === "local" ? "Local file store · not Supabase" : "Saved to your Supabase account"}
-          </p>
-        }
-      >
-        <p>
-          Six agents run in order and write structured state you can edit. {completed} of {AGENT_ORDER.length} complete.
-        </p>
-      </PageHeader>
-
-      <div className="page-grid pt-10 pb-28">
-        {notice ? (
-          <p role="status" className="mb-8 rounded-xl border border-hairline bg-card px-4 py-3 text-sm">
-            {notice}
-          </p>
-        ) : null}
-
-        {/* Agent pipeline */}
-        <ol aria-label="Agent pipeline" className="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-6">
-          {AGENT_ORDER.map((agent, index) => {
-            const step = stepByAgent.get(agent);
-            const status = step?.status ?? "pending";
-            const text = step?.error || step?.detail;
-            return (
-              <li key={agent} className="flex flex-col gap-3 bg-background p-4 lg:p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs tracking-[0.1em] text-muted-foreground">[0{index + 1}]</span>
-                  <StatusChip status={status} />
-                </div>
-                <p className="font-display text-2xl leading-none">{agentLabel(agent)}</p>
-                {text ? (
-                  <p className={`text-xs leading-relaxed ${status === "failed" || status === "blocked" ? "text-destructive" : "text-muted-foreground"}`}>
-                    {text}
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">Waiting to run.</p>
-                )}
-                {project && step && status !== "pending" ? (
-                  <button
-                    type="button"
-                    onClick={() => void regenerate(agent)}
-                    disabled={busy !== null}
-                    className="mt-auto self-start text-xs underline decoration-ink/30 underline-offset-4 hover:decoration-ink disabled:opacity-50"
+    <div className="bg-[#E7E1D4]">
+      {/* Toolbar */}
+      <div data-tone="charcoal" className="tone-charcoal -mt-[68px] pt-[68px]">
+        <div className="page-grid flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+          <div className="min-w-0 flex-1 basis-56">
+            <p className="eyebrow flex items-center gap-2">
+              <span className={`size-1.5 rounded-full ${persistence === "supabase" ? "bg-orange" : "bg-silver"}`} />
+              {persistence === "local" ? "Local file store · not Supabase" : "Saved to your Supabase account"}
+            </p>
+            <h1 className="mt-2 truncate font-display text-2xl leading-none sm:text-3xl">{title}</h1>
+          </div>
+          <div className="order-last w-full lg:order-none lg:w-auto lg:min-w-[22rem]" role="group" aria-label={`${completed} of ${AGENT_ORDER.length} agents complete`}>
+            <div className="flex gap-1">
+              {AGENT_ORDER.map((agent) => {
+                const status = stepByAgent.get(agent)?.status ?? "pending";
+                const live = status === "running" || activeAgent === agent;
+                return (
+                  <span
+                    key={agent}
+                    title={`${agentLabel(agent)}: ${live ? "working" : status}`}
+                    className={`relative h-1.5 flex-1 overflow-hidden rounded-full ${
+                      status === "completed" ? "bg-orange" : status === "failed" || status === "blocked" ? "bg-destructive" : "bg-foreground/20"
+                    }`}
                   >
-                    {busy === agent ? "Regenerating…" : "Regenerate"}
-                  </button>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-        {project?.brand?.artworkNote ? (
-          <p className="mt-3 text-xs text-muted-foreground">{project.brand.artworkNote}</p>
+                    {live ? <span className="ws-bar absolute inset-y-0 w-1/2 rounded-full bg-orange" /> : null}
+                  </span>
+                );
+              })}
+            </div>
+            <p className="eyebrow mt-2">
+              {completed} of {AGENT_ORDER.length} agents complete
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => void save()} disabled={busy !== null}>
+              Save
+            </Button>
+            <Button type="button" size="sm" onClick={() => void run()} disabled={busy !== null}>
+              {running ? "Running…" : "Run agents"}
+              {running ? null : <ArrowUpRight />}
+            </Button>
+          </div>
+        </div>
+        {notice ? (
+          <div className="page-grid pb-4">
+            <p role="status" className="flex items-start gap-3 rounded-lg border border-orange/50 bg-orange/10 px-4 py-3 text-sm">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-orange" />
+              <span className="min-w-0 break-words">{notice}</span>
+            </p>
+          </div>
         ) : null}
+      </div>
 
-        <div className="mt-6 flex gap-2 lg:hidden" role="tablist" aria-label="Workspace panels">
-          {(["configure", "preview"] as const).map((item) => (
+      {/* Mobile panel switcher */}
+      <div data-tone="charcoal" className="tone-charcoal sticky top-[68px] z-30 border-t border-hairline lg:hidden">
+        <div className="page-grid flex gap-1 py-2" role="tablist" aria-label="Workspace panels">
+          {(["configure", "preview", "agents"] as const).map((item) => (
             <button
               key={item}
               type="button"
               role="tab"
               aria-selected={panel === item}
               onClick={() => setPanel(item)}
-              className={`h-9 flex-1 rounded-full border text-sm capitalize transition-colors ${panel === item ? "border-ink bg-ink text-stone" : "border-ink/25 text-muted-foreground"}`}
+              className={`h-10 flex-1 rounded-lg font-mono text-[0.6875rem] tracking-[0.12em] uppercase transition-colors ${panel === item ? "bg-orange text-charcoal" : "text-muted-foreground hover:bg-foreground/10"}`}
             >
               {item}
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <section aria-label="Configure" className={`${panel === "configure" ? "block" : "hidden"} space-y-8 lg:block`}>
-            <Group title="Brief">
-              <Field label="Description" value={prompt} onChange={setPrompt} area />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Name" value={preferredName} onChange={setPreferredName} />
-                <Field label="Ticker" value={preferredTicker} onChange={(value) => setPreferredTicker(value.toUpperCase())} />
-              </div>
+      <div className="grid lg:h-[calc(100dvh-148px)] lg:min-h-[640px] lg:grid-cols-[320px_minmax(0,1fr)_320px] xl:grid-cols-[360px_minmax(0,1fr)_340px]">
+        {/* Left: configuration */}
+        <section
+          aria-label="Configure"
+          data-tone="charcoal"
+          className={`tone-charcoal ${panel === "configure" ? "block" : "hidden"} min-h-[70vh] space-y-7 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
+        >
+          <Group title="Brief">
+            <Field label="Description" value={prompt} onChange={setPrompt} area />
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Name" value={preferredName} onChange={setPreferredName} />
+              <Field label="Ticker" value={preferredTicker} onChange={(value) => setPreferredTicker(value.toUpperCase())} />
+            </div>
+            <label className="grid gap-2 text-sm font-medium">
+              Utility
+              <select value={utility} onChange={(event) => setUtility(event.target.value as ProjectUtility)} className={selectClass}>
+                {utilities.map(([id, label]) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <Field label="Visual notes" value={visualNotes} onChange={setVisualNotes} />
+          </Group>
+          <Group title="Links">
+            <Field label="Website" value={website} onChange={setWebsite} />
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="X" value={twitter} onChange={setTwitter} />
+              <Field label="Telegram" value={telegram} onChange={setTelegram} />
+            </div>
+          </Group>
+          <Group title="Token · Token-2022">
+            <Field label="Supply" value={supplyHuman} onChange={setSupplyHuman} />
+            <div className="grid grid-cols-2 gap-3">
               <label className="grid gap-2 text-sm font-medium">
-                Utility
-                <select value={utility} onChange={(event) => setUtility(event.target.value as ProjectUtility)} className={selectClass}>
-                  {utilities.map(([id, label]) => (
-                    <option key={id} value={id}>{label}</option>
-                  ))}
+                Decimals
+                <Input type="number" min={0} max={9} value={decimals} onChange={(event) => setDecimals(Number(event.target.value))} />
+              </label>
+              <label className="grid gap-2 text-sm font-medium">
+                Cluster
+                <select value={cluster} onChange={(event) => setCluster(event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")} className={selectClass}>
+                  <option value="devnet">Devnet</option>
+                  <option value="mainnet-beta">Mainnet</option>
                 </select>
               </label>
-              <Field label="Visual notes" value={visualNotes} onChange={setVisualNotes} />
-            </Group>
-            <Group title="Links">
-              <Field label="Website" value={website} onChange={setWebsite} />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="X" value={twitter} onChange={setTwitter} />
-                <Field label="Telegram" value={telegram} onChange={setTelegram} />
-              </div>
-            </Group>
-            <Group title="Token">
-              <Field label="Supply" value={supplyHuman} onChange={setSupplyHuman} />
-              <div className="grid grid-cols-2 gap-3">
-                <label className="grid gap-2 text-sm font-medium">
-                  Decimals
-                  <Input type="number" min={0} max={9} value={decimals} onChange={(event) => setDecimals(Number(event.target.value))} />
-                </label>
-                <label className="grid gap-2 text-sm font-medium">
-                  Cluster
-                  <select value={cluster} onChange={(event) => setCluster(event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")} className={selectClass}>
-                    <option value="devnet">Devnet</option>
-                    <option value="mainnet-beta">Mainnet</option>
-                  </select>
-                </label>
-              </div>
-            </Group>
-            <Group title="Launch copy">
-              <Field label="X bio" value={bio} onChange={setBio} />
-              <Field label="Introduction post" value={introPost} onChange={setIntroPost} area />
-              <Field label="Announcement" value={announcement} onChange={setAnnouncement} area />
-            </Group>
-            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
-              <Button type="button" size="lg" className="flex-1" onClick={() => void run()} disabled={busy !== null}>
-                {busy === "Running agents" ? "Running the next agent…" : "Run agents"}
-                <ArrowUpRight />
-              </Button>
-              <Button type="button" size="lg" variant="outline" onClick={() => void save()} disabled={busy !== null}>
-                Save
-              </Button>
             </div>
-          </section>
+          </Group>
+          <Group title="Launch copy">
+            <Field label="X bio" value={bio} onChange={setBio} />
+            <Field label="Introduction post" value={introPost} onChange={setIntroPost} area />
+            <Field label="Announcement" value={announcement} onChange={setAnnouncement} area />
+          </Group>
+          <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-hairline bg-background/95 p-4 backdrop-blur lg:-mx-6 lg:px-6">
+            <Button type="button" size="lg" className="flex-1" onClick={() => void run()} disabled={busy !== null}>
+              {running ? "Running the next agent…" : "Run agents"}
+              {running ? null : <ArrowUpRight />}
+            </Button>
+            <Button type="button" size="lg" variant="outline" onClick={() => void save()} disabled={busy !== null}>
+              Save
+            </Button>
+          </div>
+        </section>
 
-          <section aria-label="Preview" className={`${panel === "preview" ? "block" : "hidden"} min-w-0 lg:block`}>
-            {project ? (
-              <div className="overflow-hidden rounded-xl border border-hairline">
+        {/* Centre: live preview canvas */}
+        <section
+          aria-label="Preview"
+          className={`${panel === "preview" ? "block" : "hidden"} min-w-0 p-4 lg:block lg:overflow-y-auto lg:p-8`}
+        >
+          {project ? (
+            <div className="mx-auto max-w-[1100px]">
+              <div className="overflow-hidden rounded-lg border border-charcoal/20 bg-white shadow-[0_30px_60px_-30px_rgba(24,24,24,0.45)]">
+                <div className="flex items-center gap-2 border-b border-charcoal/15 bg-[#F1ECE1] px-3 py-2">
+                  <span className="size-2.5 rounded-full bg-charcoal/20" />
+                  <span className="size-2.5 rounded-full bg-charcoal/20" />
+                  <span className="size-2.5 rounded-full bg-charcoal/20" />
+                  <span className="ml-3 truncate rounded bg-white/70 px-3 py-0.5 font-mono text-[0.6875rem] text-charcoal/60">
+                    /p/{project.slug}
+                  </span>
+                  <span className="ml-auto font-mono text-[0.625rem] tracking-[0.14em] text-charcoal/50 uppercase">
+                    {project.visibility === "published" ? "Published" : "Draft"}
+                  </span>
+                </div>
                 <PublicSite project={project} market={null} marketDetail="Market data is loaded on the public URL." scores={[]} preview />
               </div>
-            ) : (
-              <div className="grid min-h-64 place-items-center rounded-xl border border-dashed border-ink/25 p-8 text-center">
-                <p className="max-w-xs text-sm text-muted-foreground">
-                  Describe the project, then run the agents. Save the project to open the preview.
-                </p>
-              </div>
-            )}
-            {project?.brand ? (
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-hairline pb-4 text-sm">
-                <span className="eyebrow">Assets</span>
+              {cast && launch ? (
+                <div className="mt-8">
+                  <LaunchPanel
+                    cast={cast}
+                    publishPath={`/api/projects/${project.id}/confirm`}
+                    rpcUrl={launch.rpcUrl}
+                    rpcNote={launch.rpcNote}
+                    metadataUri={launch.metadataUri}
+                    siteWarning={launch.siteWarning}
+                    blockers={launch.blockers}
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <EmptyPreview />
+          )}
+        </section>
+
+        {/* Right: agent activity + assets */}
+        <aside
+          aria-label="Agents and assets"
+          data-tone="charcoal"
+          className={`tone-charcoal ${panel === "agents" ? "block" : "hidden"} min-h-[70vh] space-y-8 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
+        >
+          <div>
+            <p className="eyebrow">Agent activity</p>
+            <ol aria-label="Agent pipeline" className="mt-4">
+              {AGENT_ORDER.map((agent, index) => {
+                const step = stepByAgent.get(agent);
+                const status = step?.status ?? "pending";
+                const live = status === "running" || activeAgent === agent;
+                const text = step?.error || step?.detail;
+                const bad = status === "failed" || status === "blocked";
+                return (
+                  <li key={agent} className="relative flex gap-4 pb-6 last:pb-0">
+                    {index < AGENT_ORDER.length - 1 ? <span aria-hidden className="absolute top-7 bottom-0 left-[0.6875rem] w-px bg-hairline" /> : null}
+                    <span
+                      className={`relative mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border font-mono text-[0.625rem] ${
+                        status === "completed" ? "border-orange bg-orange text-charcoal" : bad ? "border-destructive text-destructive" : live ? "border-orange text-orange" : "border-hairline text-muted-foreground"
+                      }`}
+                    >
+                      {live ? <span className="absolute inset-0 animate-ping rounded-full border border-orange" /> : null}
+                      {status === "completed" ? "✓" : bad ? "!" : index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold">{agentLabel(agent)}</p>
+                        <StatusChip status={live && status !== "running" ? "running" : status} />
+                      </div>
+                      {text ? (
+                        <p className={`mt-1.5 text-xs leading-relaxed break-words ${bad ? "text-destructive" : "text-muted-foreground"}`}>{text}</p>
+                      ) : (
+                        <p className="mt-1.5 text-xs text-muted-foreground">{live ? "Request in flight." : "Waiting to run."}</p>
+                      )}
+                      {project && step && status !== "pending" ? (
+                        <button
+                          type="button"
+                          onClick={() => void regenerate(agent)}
+                          disabled={busy !== null}
+                          className="mt-2 font-mono text-[0.6875rem] tracking-[0.1em] text-orange uppercase underline-offset-4 hover:underline disabled:opacity-50"
+                        >
+                          {busy === agent ? "Regenerating…" : "Regenerate"}
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {project?.brand?.artworkNote ? <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{project.brand.artworkNote}</p> : null}
+          </div>
+
+          {project?.brand ? (
+            <div>
+              <p className="eyebrow">Generated assets</p>
+              <ul className="mt-4 grid grid-cols-2 gap-2">
                 {(["logo", "profile", "x", "dex", "metadata"] as const).map((kind) => (
-                  <a key={kind} href={`/api/projects/${project.id}/assets/${kind}`} className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-                    {kind}
-                  </a>
+                  <li key={kind}>
+                    <a
+                      href={`/api/projects/${project.id}/assets/${kind}`}
+                      className="group block overflow-hidden rounded-lg border border-hairline bg-card transition-colors hover:border-orange"
+                    >
+                      {kind !== "metadata" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/api/projects/${project.id}/assets/${kind}`} alt={`${kind} asset`} className="aspect-[4/3] w-full bg-foreground/5 object-contain" />
+                      ) : (
+                        <span className="grid aspect-[4/3] place-items-center font-mono text-xs text-muted-foreground">{"{ JSON }"}</span>
+                      )}
+                      <span className="block border-t border-hairline px-2.5 py-1.5 font-mono text-[0.6875rem] tracking-[0.1em] uppercase group-hover:text-orange">{kind}</span>
+                    </a>
+                  </li>
                 ))}
-              </div>
-            ) : null}
-            {project ? (
+              </ul>
+            </div>
+          ) : null}
+
+          {project ? (
+            <div>
+              <p className="eyebrow">Publishing</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Publishing makes the site public at /p/{project.slug}. Token deployment is a separate wallet-signed step.
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button type="button" onClick={() => void publish("published")} disabled={busy !== null}>
-                  Publish
+                  {busy === "published" ? "Publishing…" : "Publish"}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => void publish("draft")} disabled={busy !== null}>
                   Unpublish
                 </Button>
               </div>
-            ) : null}
-            {project && cast && launch ? (
-              <div className="mt-10">
-                <LaunchPanel
-                  cast={cast}
-                  publishPath={`/api/projects/${project.id}/confirm`}
-                  rpcUrl={launch.rpcUrl}
-                  rpcNote={launch.rpcNote}
-                  metadataUri={launch.metadataUri}
-                  siteWarning={launch.siteWarning}
-                  blockers={launch.blockers}
-                />
-              </div>
-            ) : null}
-          </section>
-        </div>
+            </div>
+          ) : null}
+        </aside>
       </div>
-    </>
+    </div>
+  );
+}
+
+function EmptyPreview() {
+  return (
+    <div className="mx-auto grid min-h-[28rem] max-w-[900px] place-items-center rounded-lg border border-dashed border-charcoal/30 p-8">
+      <div className="w-full max-w-md text-center">
+        <div aria-hidden className="mx-auto mb-8 grid gap-2 rounded-lg border border-charcoal/15 bg-white/60 p-4 text-left">
+          <div className="flex items-center gap-2">
+            <span className="size-6 rounded bg-orange/70" />
+            <span className="h-2 w-20 rounded bg-charcoal/15" />
+          </div>
+          <span className="mt-3 h-6 w-3/4 rounded bg-charcoal/15" />
+          <span className="h-2 w-1/2 rounded bg-charcoal/10" />
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <span className="h-14 rounded bg-charcoal/10" />
+            <span className="h-14 rounded bg-charcoal/10" />
+            <span className="h-14 rounded bg-charcoal/10" />
+          </div>
+        </div>
+        <p className="font-display text-2xl leading-tight">No project yet</p>
+        <p className="mt-2 text-sm leading-relaxed text-charcoal/70">
+          Describe the project on the left, then run the agents. The live preview opens once the project is saved.
+        </p>
+      </div>
+    </div>
   );
 }
 
 type ProjectUtility = "analytics" | "meme" | "arcade";
 
 const selectClass =
-  "h-11 w-full rounded-[10px] border border-input bg-card px-3 text-sm outline-none focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink md:text-sm";
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-orange focus-visible:ring-1 focus-visible:ring-orange md:text-sm";
 
 function StatusChip({ status }: { status: AgentStatus }) {
   if (status === "running") {
     return (
       <Badge variant="outline">
-        <span className="size-1.5 animate-pulse rounded-full bg-forge" />
+        <span className="size-1.5 animate-pulse rounded-full bg-orange" />
         running
       </Badge>
     );
@@ -360,7 +477,7 @@ function StatusChip({ status }: { status: AgentStatus }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid min-w-0 gap-4 border-t border-hairline pt-4">
-      <legend className="eyebrow float-left mb-4 w-full">{title}</legend>
+      <legend className="eyebrow float-left mb-4 w-full !text-orange">{title}</legend>
       {children}
     </fieldset>
   );

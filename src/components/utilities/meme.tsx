@@ -17,7 +17,7 @@ export function MemeStudio({ project }: { project: Project }) {
     const context = canvas.getContext("2d");
     if (!context) return;
     const accent = "#C2410C";
-    context.fillStyle = "#F4F2EE";
+    context.fillStyle = "#F5F1E9";
     context.fillRect(0, 0, 800, 800);
     if (image) {
       const height = layout === "caption" ? 560 : 800;
@@ -29,7 +29,7 @@ export function MemeStudio({ project }: { project: Project }) {
     context.fillStyle = layout === "caption" ? "#0E0E0C" : "rgba(244,242,238,0.92)";
     if (layout === "caption") context.fillRect(0, 600, 800, 200);
     context.fillStyle = "#0E0E0C";
-    context.font = '600 42px "Inter Tight", Inter, sans-serif';
+    context.font = '600 42px Geist, system-ui, sans-serif';
     const text = line || project.brand?.ticker || "Foundry";
     wrap(context, text, layout === "split" ? 420 : 48, layout === "caption" ? 660 : layout === "split" ? 120 : 640, 700);
   }
@@ -58,7 +58,7 @@ export function MemeStudio({ project }: { project: Project }) {
               type="button"
               aria-pressed={layout === item}
               onClick={() => setLayout(item)}
-              className="h-9 rounded-full border border-current/30 px-4 text-sm capitalize transition-colors"
+              className="h-9 rounded-md border border-current/30 px-4 text-sm capitalize transition-colors"
               style={layout === item ? { background: "var(--pf)", color: "var(--pb)" } : undefined}
             >
               {item}
@@ -74,7 +74,7 @@ export function MemeStudio({ project }: { project: Project }) {
           <input
             type="file"
             accept="image/*"
-            className="block text-sm file:mr-3 file:h-9 file:rounded-full file:border file:border-current/30 file:bg-transparent file:px-4 file:text-sm"
+            className="block text-sm file:mr-3 file:h-9 file:rounded-md file:border file:border-current/30 file:bg-transparent file:px-4 file:text-sm"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
@@ -86,10 +86,10 @@ export function MemeStudio({ project }: { project: Project }) {
           />
         </label>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={draw} className="h-10 rounded-full px-5 text-sm font-medium transition-opacity hover:opacity-85" style={{ background: "var(--pf)", color: "var(--pb)" }}>
+          <button type="button" onClick={draw} className="h-10 rounded-md px-5 text-sm font-medium transition-opacity hover:opacity-85" style={{ background: "var(--pf)", color: "var(--pb)" }}>
             Preview
           </button>
-          <button type="button" onClick={exportPng} className="h-10 rounded-full border border-current/40 px-5 text-sm font-medium transition-colors hover:border-current">
+          <button type="button" onClick={exportPng} className="h-10 rounded-md border border-current/40 px-5 text-sm font-medium transition-colors hover:border-current">
             Export PNG
           </button>
         </div>

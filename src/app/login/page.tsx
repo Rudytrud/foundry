@@ -19,7 +19,7 @@ export default async function LoginPage({
       <PageHeader eyebrow="[Account] Access" title="Sign" accent="in">
         <p>Sign in to keep projects on your account and publish them to the directory.</p>
       </PageHeader>
-      <div className="page-grid py-12 pb-20 lg:py-16">
+      <div className="page-grid py-12 pb-24 lg:py-16">
         {params.error ? (
           <p role="alert" className="mb-6 max-w-xl text-sm text-destructive">
             {params.error === "supabase"
@@ -30,12 +30,12 @@ export default async function LoginPage({
         {config.configured && config.url && config.publishableKey ? (
           <LoginForm url={config.url} publishableKey={config.publishableKey} />
         ) : (
-          <div role="alert" className="max-w-xl rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+          <div role="alert" className="max-w-xl rounded-lg border border-destructive/40 bg-destructive/5 p-5 text-sm">
             <p>Email sign-in needs Supabase. Foundry will not pretend a session exists.</p>
             <p className="mt-2 font-mono text-xs text-destructive">Missing: {config.missing.join(", ")}</p>
             <p className="mt-3 text-muted-foreground">
               You can still draft in the builder. Those projects stay in the local file store.{" "}
-              <Link className="text-foreground underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href="/build">
+              <Link className="text-foreground underline decoration-current/40 underline-offset-4 hover:decoration-current" href="/build">
                 Open the builder
               </Link>
             </p>

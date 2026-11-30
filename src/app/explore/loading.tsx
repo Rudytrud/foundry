@@ -5,7 +5,7 @@ export default function ExploreLoading() {
   return (
     <SiteFrame>
       <PageHeader eyebrow="[Directory] Loading" title="Explore">
-        <p>Loading published projects…</p>
+        <p className="flex items-center gap-2"><span className="size-2 animate-pulse rounded-full bg-charcoal" />Loading published projects…</p>
       </PageHeader>
     </SiteFrame>
   );

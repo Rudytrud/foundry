@@ -3,124 +3,168 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { HeroObject } from "@/components/hero-object";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { AGENT_MODULES } from "@/components/agents";
+import { Sculpture } from "@/components/sculpture";
 
 const examples = [
   "A Solana wallet tracking utility.",
   "A multiplayer arcade memecoin.",
   "A community-powered meme generator.",
 ];
-
-function Crosshair({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={`pointer-events-none absolute size-4 ${className}`}>
-      <span className="absolute top-1/2 left-0 h-px w-full bg-ink/40" />
-      <span className="absolute top-0 left-1/2 h-full w-px bg-ink/40" />
-    </span>
-  );
-}
+const PLACEHOLDER = "Create a futuristic Solana memecoin with a working analytics dashboard.";
+const LINES = ["Imagine it.", "Build it.", "Launch it."];
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function HeroPrompt() {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [prompt, setPrompt] = useState("");
+  const [module, setModule] = useState<number | null>(null);
+
+  const go = () => {
+    const value = prompt.trim();
+    router.push(value ? `/build?prompt=${encodeURIComponent(value)}` : "/build");
+  };
 
   return (
-    <section className="relative isolate overflow-hidden">
-      <div className="page-grid relative">
-        <div className="relative min-h-[calc(100svh-76px)] pb-32 lg:pb-24">
-          <Crosshair className="top-4 left-0" />
-          <Crosshair className="top-4 right-0" />
-          <Crosshair className="bottom-24 left-0 hidden lg:block" />
+    <section data-tone="orange" className="tone-orange relative isolate overflow-x-clip">
+      {/* oversized mark, cropped — a quiet echo of the logo behind the sculpture */}
+      <svg aria-hidden="true" viewBox="0 0 32 32" className="pointer-events-none absolute -right-[12%] -bottom-[18%] -z-10 w-[85vw] max-w-[1100px] text-charcoal opacity-[0.07] lg:-right-[4%]">
+        <rect x="8" y="8" width="5" height="16" fill="currentColor" />
+        <path d="M15 8H24A9 9 0 0 1 15 17Z" fill="currentColor" />
+        <rect x="15" y="19" width="5" height="5" fill="currentColor" />
+      </svg>
 
-          {/* 3D object — bleeds off the right edge on desktop */}
-          <div
-            className="pointer-events-none relative -mx-5 mt-2 h-[42svh] min-h-[280px] sm:mx-0 lg:absolute lg:inset-y-0 lg:right-[calc(-1*clamp(1.25rem,4vw,3rem)-6vw)] lg:mx-0 lg:mt-0 lg:h-auto lg:w-[62%]"
-            aria-hidden="false"
+      <div className="page-grid relative grid min-h-[100svh] grid-cols-1 gap-x-4 gap-y-6 pt-24 pb-10 lg:grid-cols-12 lg:content-center lg:pt-28">
+        <div className="relative z-10 min-w-0 lg:col-span-7 xl:col-span-6">
+          <h1 className="display-hero" aria-label="Imagine it. Build it. Launch it.">
+            {LINES.map((line, i) => (
+              <span key={line} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+                <motion.span
+                  className={`block ${i === 2 ? "text-ivory" : ""}`}
+                  initial={reduce ? false : { y: "108%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.1 + i * 0.12, ease: EASE }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <motion.p
+            className="mt-6 max-w-md text-lg leading-snug font-medium"
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
           >
-            <HeroObject className="size-full" />
-          </div>
+            From a single idea to a complete Solana project. Powered by six specialized AI agents.
+          </motion.p>
+        </div>
 
-          <p className="eyebrow absolute top-4 right-8 hidden lg:block">[FIG. 01] Forged monogram</p>
-          <p
-            className="eyebrow absolute top-1/2 right-0 hidden origin-center translate-x-1/2 -rotate-90 whitespace-nowrap xl:block"
-            aria-hidden="true"
+        {/* sculpture — in flow between headline and prompt on mobile, bleeds off the right on desktop */}
+        <div className="relative h-[46svh] min-h-[300px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[56%] lg:min-h-0">
+          <Sculpture className="size-full" highlight={module} />
+        </div>
+
+        <div className="relative z-10 min-w-0 lg:col-span-7 lg:row-start-2 xl:col-span-6">
+          <motion.form
+            className="max-w-xl"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              go();
+            }}
           >
-            Token-2022 · Solana · Six agents
-          </p>
-
-          <div className="relative z-10 pt-6 lg:max-w-[52%] lg:pt-[clamp(3rem,12svh,9rem)]">
-            <p className="eyebrow rise">AI launch infrastructure for Solana</p>
-            <h1 className="display-hero rise mt-6 text-ink [animation-delay:80ms]">
-              Forge a token people <em className="italic">believe</em> in.
-            </h1>
-            <p className="rise mt-7 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground [animation-delay:160ms]">
-              Describe an idea. Six agents build the brand, the site and a working utility, then prepare a Token-2022 launch that only your wallet can sign.
-            </p>
-
-            <form
-              className="rise mt-9 [animation-delay:240ms]"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const value = prompt.trim();
-                router.push(value ? `/build?prompt=${encodeURIComponent(value)}` : "/build");
-              }}
-            >
-              <label htmlFor="idea" className="sr-only">
-                Describe what you want to launch
-              </label>
-              <input
-                id="idea"
-                value={prompt}
-                onChange={(event) => setPrompt(event.target.value)}
-                placeholder="Describe what you want to launch…"
-                autoComplete="off"
-                className="h-12 w-full max-w-md border-0 border-b border-ink/30 bg-transparent px-0 text-base text-ink outline-none transition-colors placeholder:text-muted-foreground focus:border-ink"
-              />
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+            {/* prompt slab: a charcoal tool panel docked to the composition */}
+            <div className="relative rounded-lg bg-charcoal p-1.5 text-ivory shadow-[0_24px_50px_-18px_rgb(60_16_0/0.7)]">
+              <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
+                <label htmlFor="idea" className="eyebrow !text-ivory/60">
+                  01 — Describe it
+                </label>
+                <span className="eyebrow !text-orange">Idea</span>
+              </div>
+              <div className="flex items-end gap-2 p-1.5">
+                <textarea
+                  id="idea"
+                  rows={2}
+                  value={prompt}
+                  onChange={(event) => setPrompt(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      go();
+                    }
+                  }}
+                  placeholder={PLACEHOLDER}
+                  className="min-h-14 w-full resize-none bg-transparent px-1.5 py-1 text-base leading-snug text-ivory outline-none placeholder:text-ivory/40"
+                />
                 <button
                   type="submit"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[0.9375rem] font-medium text-stone transition-colors hover:bg-[#2a2a26]"
+                  aria-label="Send idea to the builder"
+                  className="grid size-12 shrink-0 place-items-center rounded-md bg-orange text-charcoal transition-all duration-300 hover:bg-orange-2 hover:[&>svg]:translate-x-0.5"
                 >
-                  Start building
-                  <ArrowUpRight className="size-4" />
+                  <ArrowRight className="size-5 transition-transform" strokeWidth={2.2} />
                 </button>
-                <Link
-                  href="/explore"
-                  className="inline-flex h-12 items-center rounded-full border border-ink/25 px-7 text-[0.9375rem] font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
-                >
-                  Explore projects
-                </Link>
               </div>
-            </form>
+            </div>
 
-            <ul className="mt-6 flex max-w-md flex-wrap gap-2" aria-label="Example ideas">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="inline-flex h-13 items-center gap-2 rounded-lg bg-charcoal px-7 text-[0.95rem] font-semibold text-ivory transition-colors hover:bg-black"
+              >
+                Start building
+                <ArrowUpRight className="size-4" />
+              </button>
+              <Link
+                href="/explore"
+                className="inline-flex h-13 items-center rounded-lg border border-charcoal/40 px-7 text-[0.95rem] font-semibold transition-colors hover:border-charcoal hover:bg-charcoal/10"
+              >
+                Explore projects
+              </Link>
+            </div>
+
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Example ideas">
               {examples.map((example) => (
                 <li key={example}>
                   <button
                     type="button"
                     onClick={() => setPrompt(example)}
-                    className="rounded-full border border-hairline px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-ink/40 hover:text-ink"
+                    className="eyebrow !text-charcoal/70 underline-offset-4 transition-colors hover:!text-charcoal hover:underline"
                   >
-                    {example}
+                    {example.replace(/\.$/, "")}
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <a
-            href="#agents"
-            className="absolute bottom-6 left-0 hidden items-center gap-3 text-ink lg:flex"
-            aria-label="Scroll to explore"
-          >
-            <span className="grid size-11 place-items-center rounded-full border border-ink/30">
-              <ArrowDown className="size-4" strokeWidth={1.5} />
-            </span>
-            <span className="eyebrow !text-ink">Scroll to explore</span>
-          </a>
-          <p className="eyebrow absolute right-0 bottom-6 hidden lg:block">34.05°N · 118.24°W — Catalog 2026</p>
+          </motion.form>
         </div>
+
+      </div>
+
+      {/* agent legend: hover/focus lights the matching module */}
+      <div className="page-grid relative z-10 pb-6">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 border-t border-charcoal/25 pt-4" aria-label="The six agents">
+          {AGENT_MODULES.map((agent, i) => (
+            <li key={agent.key}>
+              <button
+                type="button"
+                onMouseEnter={() => setModule(i)}
+                onMouseLeave={() => setModule(null)}
+                onFocus={() => setModule(i)}
+                onBlur={() => setModule(null)}
+                className="eyebrow !text-charcoal transition-opacity hover:!text-ivory"
+              >
+                0{i + 1} {agent.label}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

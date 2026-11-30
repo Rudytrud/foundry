@@ -13,7 +13,7 @@ export default function ErrorPage({
 }) {
   return (
     <SiteFrame>
-      <PageHeader eyebrow="[500] Error" title="The page" accent="failed.">
+      <PageHeader eyebrow="[500] Error" title="The page" accent="failed." tone="charcoal">
         <p role="alert">{error.message}</p>
       </PageHeader>
       <div className="page-grid py-12 lg:py-16">

@@ -32,10 +32,28 @@ export default async function StatusPage() {
           A missing credential is shown as a blocker. Foundry does not fill in a successful AI draft, a confirmed mint, or a Supabase write.
         </p>
       </PageHeader>
+      <div data-tone="charcoal" className="tone-charcoal border-b border-hairline">
+        <div className="page-grid grid gap-4 py-6 text-sm md:grid-cols-2">
+          <p>
+            <span className="eyebrow !text-orange mr-3">Storage</span>
+            {health
+              ? health.persistence.mode === "supabase"
+                ? "Projects are stored in Supabase."
+                : health.persistence.mode === "local"
+                  ? "Projects are stored in the local file store (.data/projects.json). This is a development fallback, not Supabase."
+                  : "No storage is available. Foundry will not store projects on temporary disk."
+              : "Storage could not be checked."}
+          </p>
+          <p>
+            <span className="eyebrow !text-orange mr-3">Deployment</span>
+            Token-2022 mint signed by your Phantom or Solflare wallet. Pump.fun is not integrated.
+          </p>
+        </div>
+      </div>
       <div className="page-grid py-12 lg:py-16">
         {error ? <p role="alert" className="mb-6 text-sm text-destructive">{error}</p> : null}
         {health ? (
-          <div className="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2">
+          <div className="grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline md:grid-cols-2">
             <Card
               title="Model"
             state={health.ai.configured ? "configured" : "blocked"}
@@ -92,7 +110,7 @@ function Card({ title, state, detail }: { title: string; state: string; detail: 
   return (
     <article className="bg-background p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-3xl leading-none">{title}</h2>
+        <div className="flex items-center gap-3"><span aria-hidden className={`size-2.5 rounded-full ${good ? "bg-orange" : state === "blocked" ? "bg-destructive" : "bg-silver"}`} /><h2 className="font-display text-3xl leading-none">{title}</h2></div>
         <Badge variant={good ? "default" : state === "blocked" ? "destructive" : "outline"}>{state}</Badge>
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{detail}</p>

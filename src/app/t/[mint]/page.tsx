@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Connection } from "@solana/web3.js";
+import { PageHeader } from "@/components/page-header";
 import { SiteFrame } from "@/components/site-frame";
 import { Badge } from "@/components/ui/badge";
 import { solanaReader } from "@/lib/chain/reader";
@@ -40,29 +41,29 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
 
   return (
     <SiteFrame>
-      <div className="page-grid grid gap-10 py-14 lg:grid-cols-12 lg:py-20">
+      <PageHeader eyebrow={`[Token] Token-2022 · ${clusterLabel(cast.cluster)}`} title={cast.name} accent={"$" + cast.ticker}>
+        <p>{cast.description}</p>
+      </PageHeader>
+      <div className="page-grid grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-xl border border-hairline" />
+          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-lg border border-hairline" />
         </div>
         <div className="lg:col-span-8">
-          <p className="eyebrow">[Token] {clusterLabel(cast.cluster)}</p>
-          <h1 className="display-section mt-5">{cast.name}</h1>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             <Badge>${cast.ticker}</Badge>
             <Badge variant="outline">{formatSupply(cast.supplyBaseUnits, cast.decimals)}</Badge>
           </div>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed">{cast.description}</p>
           {cast.lore ? <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">{cast.lore}</p> : null}
-          <dl className="mt-10 grid divide-y divide-hairline border-y border-hairline text-sm sm:grid-cols-2 sm:divide-y-0">
+          <dl className="mt-8 grid divide-y divide-hairline border-y border-hairline text-sm sm:grid-cols-2 sm:divide-y-0">
             {[
-              ["Mint", <a key="m" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={explorerAccount(cast.mint!, cast.cluster)}>{shortAddress(cast.mint!)}</a>],
-              ["Transaction", <a key="t" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={explorerTx(cast.signature, cast.cluster)}>{shortAddress(cast.signature)}</a>],
+              ["Mint", <a key="m" className="underline decoration-current/40 underline-offset-4 hover:decoration-current" href={explorerAccount(cast.mint!, cast.cluster)}>{shortAddress(cast.mint!)}</a>],
+              ["Transaction", <a key="t" className="underline decoration-current/40 underline-offset-4 hover:decoration-current" href={explorerTx(cast.signature, cast.cluster)}>{shortAddress(cast.signature)}</a>],
               ["Creator", <span key="c" className="font-mono">{shortAddress(cast.creatorWallet)}</span>],
               [
                 "Metadata",
                 cast.metadataUri ? (
-                  <a key="u" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={cast.metadataUri}>JSON</a>
+                  <a key="u" className="underline decoration-current/40 underline-offset-4 hover:decoration-current" href={cast.metadataUri}>JSON</a>
                 ) : (
                   <span key="u">Not stored</span>
                 ),
@@ -74,19 +75,19 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
               </div>
             ))}
           </dl>
-          <p className="mt-8 rounded-xl border border-hairline bg-card p-4 text-sm leading-relaxed">
+          <p className="mt-8 rounded-lg border border-hairline bg-card p-4 text-sm leading-relaxed">
             <span className="eyebrow mb-2 block">On-chain check</span>
             {chainNote}
           </p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {cast.website ? (
-              <a className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={cast.website}>
+              <a className="underline decoration-current/40 underline-offset-4 hover:decoration-current" href={cast.website}>
                 Website
               </a>
             ) : null}
             {cast.twitter ? <span>Twitter {cast.twitter}</span> : null}
             {cast.telegram ? <span>Telegram {cast.telegram}</span> : null}
-            <Link href="/explore" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            <Link href="/explore" className="underline decoration-current/40 underline-offset-4 hover:decoration-current">
               Back to explore
             </Link>
           </div>

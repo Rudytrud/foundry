@@ -21,7 +21,7 @@ export function PublicSite({
   const brand = project.brand;
   if (!brand) {
     return (
-      <div className="rounded-xl border border-dashed border-ink/25 p-8">
+      <div className="rounded-lg border border-dashed border-foreground/30 p-8">
         <p className="text-sm opacity-70">The website preview appears after the Brand and Build agents finish.</p>
       </div>
     );

@@ -101,7 +101,7 @@ export function Arcade({
           onChange={(event) => setName(event.target.value.slice(0, 16))}
           placeholder="Name"
           aria-label="Leaderboard name"
-          className="h-10 rounded-full border border-current/25 bg-transparent px-4 text-sm outline-none placeholder:opacity-60 focus-visible:border-current"
+          className="h-10 rounded-md border border-current/25 bg-transparent px-4 text-sm outline-none placeholder:opacity-60 focus-visible:border-current"
         />
       </div>
       <p className="mt-4 font-mono text-xs tracking-[0.1em] uppercase">
@@ -122,6 +122,6 @@ export function Arcade({
 }
 
 const outlineBtn =
-  "h-10 rounded-full border border-current/40 px-5 text-sm font-medium transition-colors hover:border-current";
-const solidBtn = "h-10 rounded-full px-5 text-sm font-medium transition-opacity hover:opacity-85";
+  "h-10 rounded-md border border-current/40 px-5 text-sm font-medium transition-colors hover:border-current";
+const solidBtn = "h-10 rounded-md px-5 text-sm font-medium transition-opacity hover:opacity-85";
 const solidStyle = { background: "var(--pf)", color: "var(--pb)" };
