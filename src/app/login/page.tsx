@@ -30,7 +30,7 @@ export default async function LoginPage({
         {config.configured && config.url && config.publishableKey ? (
           <LoginForm url={config.url} publishableKey={config.publishableKey} />
         ) : (
-          <div role="alert" className="max-w-xl rounded-lg border border-destructive/40 bg-destructive/5 p-5 text-sm">
+          <div role="alert" className="max-w-xl rounded-md border border-destructive/40 bg-destructive/5 p-5 text-sm">
             <p>Email sign-in needs Supabase. Foundry will not pretend a session exists.</p>
             <p className="mt-2 font-mono text-xs text-destructive">Missing: {config.missing.join(", ")}</p>
             <p className="mt-3 text-muted-foreground">

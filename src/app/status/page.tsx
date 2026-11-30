@@ -53,7 +53,7 @@ export default async function StatusPage() {
       <div className="page-grid py-12 lg:py-16">
         {error ? <p role="alert" className="mb-6 text-sm text-destructive">{error}</p> : null}
         {health ? (
-          <div className="grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline md:grid-cols-2">
+          <div className="grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline md:grid-cols-2">
             <Card
               title="Model"
             state={health.ai.configured ? "configured" : "blocked"}

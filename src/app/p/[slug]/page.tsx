@@ -21,9 +21,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <p className="eyebrow">{project.launch.mint ? "Token-2022 deployed" : "Token not deployed"}</p>
         </div>
       </div>
-      <div className="bg-[#E7E1D4] py-8 lg:py-12">
+      <div className="steel-surface py-8 lg:py-12">
         <div className="page-grid">
-        <div className="overflow-hidden rounded-lg border border-charcoal/20 shadow-[0_30px_60px_-30px_rgba(24,24,24,0.45)]">
+        <div data-tone="ivory" className="tone-ivory overflow-hidden rounded-md border border-ash/20 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8),0_0_80px_-40px_rgba(255,81,0,0.35)]">
           <PublicSite
             project={project}
             market={market.listing}

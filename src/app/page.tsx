@@ -1,14 +1,12 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { AgentAssembly } from "@/components/agent-assembly";
-import { HeroPrompt } from "@/components/hero-prompt";
-import { HowItWorks } from "@/components/how-it-works";
-import { ProductDemo } from "@/components/product-demo";
-import { Reveal } from "@/components/reveal";
-import { Sculpture } from "@/components/sculpture";
-import { Showcase } from "@/components/showcase";
+import { Assembly } from "@/components/foundry/assembly";
+import { Closing } from "@/components/foundry/closing";
+import { ForgeLine } from "@/components/foundry/forge-line";
+import { Hero } from "@/components/foundry/hero";
+import { Output, type Persistence } from "@/components/foundry/output";
+import { Runner, SectionHead } from "@/components/foundry/section";
 import { SiteFrame } from "@/components/site-frame";
 import { isIntegrationError } from "@/lib/errors";
+import { isSupabaseConfigured } from "@/lib/integrations";
 import { getProjectStore } from "@/lib/projects";
 import type { Project } from "@/lib/projects/model";
 
@@ -22,37 +20,53 @@ export default async function HomePage() {
   } catch (caught) {
     error = isIntegrationError(caught) ? caught.message : "Projects could not be loaded.";
   }
+  const persistence: Persistence = isSupabaseConfigured() ? "supabase" : process.env.VERCEL ? "none" : "local";
 
   return (
     <SiteFrame flush>
-      <HeroPrompt />
-      <ProductDemo />
-      <AgentAssembly />
-      <Showcase projects={projects} error={error} />
-      <HowItWorks />
+      <Hero />
 
-      <section data-tone="orange" className="tone-orange relative overflow-hidden">
-        <div className="page-grid grid items-center gap-8 py-24 lg:grid-cols-12 lg:py-32">
-          <div className="lg:col-span-7 lg:pr-0">
-            <Reveal>
-              <h2 className="display-hero" style={{ fontSize: "clamp(3rem, 6.4vw, 7rem)" }}>
-                Your next project<br />
-                <em>starts here.</em>
-              </h2>
-              <p className="mt-8 max-w-md text-lg text-charcoal/80">Everything you need to go from an idea to a launch.</p>
-              <Link
-                href="/build"
-                className="mt-10 inline-flex h-14 items-center gap-2 rounded-lg bg-charcoal px-8 text-base font-semibold text-ivory transition-transform hover:-translate-y-0.5"
-              >
-                Start building <ArrowUpRight className="size-5" />
-              </Link>
-            </Reveal>
+      <section id="forge" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
+        <div className="page-grid pt-[var(--section-y)]">
+          <Runner />
+          <div className="mt-10">
+            <SectionHead n="02" name="The Forge" title="Ideas in." accent="Projects out.">
+              Six AI agents run in a fixed order. Scroll the line to see what each station makes.
+            </SectionHead>
           </div>
-          <div className="relative h-[380px] sm:h-[520px] lg:col-span-5 lg:h-[620px]">
-            <Sculpture className="absolute inset-0 lg:-inset-x-16" assembled intro={false} />
+          <ForgeLine />
+        </div>
+      </section>
+
+      <section id="assembly" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
+        <div className="page-grid section-y">
+          <Runner />
+          <div className="mt-10">
+            <SectionHead n="03" name="The Assembly" title="Built with" accent="purpose." tag="Demonstrations · example projects">
+              Not just a token. Identity, website, a working utility and launch assets, from one prompt.
+            </SectionHead>
+          </div>
+          <div className="mt-12">
+            <Assembly />
           </div>
         </div>
       </section>
+
+      <section id="showcase" data-tone="charcoal" className="tone-charcoal carbon-surface relative scroll-mt-[var(--nav-h)] border-t border-ash/12">
+        <div className="page-grid section-y">
+          <Runner />
+          <div className="mt-10">
+            <SectionHead n="04" name="The Output" title="Forged by" accent="Foundry.">
+              Finished projects that their owners have published. Live data only.
+            </SectionHead>
+          </div>
+          <div className="mt-12">
+            <Output projects={projects} error={error} persistence={persistence} />
+          </div>
+        </div>
+      </section>
+
+      <Closing />
     </SiteFrame>
   );
 }

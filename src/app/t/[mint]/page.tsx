@@ -47,7 +47,7 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
       <div className="page-grid grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-lg border border-hairline" />
+          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-md border border-hairline" />
         </div>
         <div className="lg:col-span-8">
           <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
               </div>
             ))}
           </dl>
-          <p className="mt-8 rounded-lg border border-hairline bg-card p-4 text-sm leading-relaxed">
+          <p className="mt-8 rounded-md border border-hairline bg-card p-4 text-sm leading-relaxed">
             <span className="eyebrow mb-2 block">On-chain check</span>
             {chainNote}
           </p>

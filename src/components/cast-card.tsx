@@ -8,13 +8,13 @@ export function CastCard({ cast }: { cast: Cast }) {
   return (
     <Link
       href={href}
-      className="group flex gap-4 rounded-lg border border-hairline bg-card p-3 transition-colors hover:border-orange"
+      className="group flex gap-4 rounded-md border border-hairline bg-card p-3 transition-colors hover:border-orange"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/api/mark/${cast.id}`}
         alt={`${cast.name} mark`}
-        className="size-20 shrink-0 rounded-lg border border-hairline bg-background"
+        className="size-20 shrink-0 rounded-md border border-hairline bg-background"
       />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">

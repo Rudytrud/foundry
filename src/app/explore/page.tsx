@@ -24,10 +24,10 @@ export default async function ExplorePage() {
         </PageHeader>
         <div className="page-grid py-12 lg:py-16">
           {projects.length === 0 ? (
-            <div className="grid place-items-center rounded-lg border border-dashed border-foreground/30 px-6 py-16 text-center">
+            <div className="grid place-items-center rounded-md border border-dashed border-foreground/30 px-6 py-16 text-center">
               <p className="display-section !text-4xl sm:!text-5xl">Nothing published <em>yet.</em></p>
               <p className="mt-4 max-w-sm text-sm text-muted-foreground">Projects appear here after their owners publish them. See the examples on the home page, or build one.</p>
-              <Link href="/build" className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-orange px-7 text-sm font-semibold text-charcoal hover:brightness-110">
+              <Link href="/build" className="mt-6 inline-flex h-12 items-center gap-2 rounded-md bg-orange px-7 text-sm font-semibold text-charcoal hover:brightness-110">
                 Start building <ArrowUpRight className="size-4" />
               </Link>
             </div>
@@ -40,7 +40,7 @@ export default async function ExplorePage() {
                       [{String(index + 1).padStart(2, "0")}]
                     </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/projects/${project.id}/assets/logo`} alt={`${project.brand?.name ?? "Project"} logo`} className="size-14 rounded-lg border border-hairline md:size-[72px]" />
+                    <img src={`/api/projects/${project.id}/assets/logo`} alt={`${project.brand?.name ?? "Project"} logo`} className="size-14 rounded-md border border-hairline md:size-[72px]" />
                     <div className="min-w-0">
                       <Link href={`/p/${project.slug}`} className="font-display text-3xl leading-none hover:underline decoration-current/40 underline-offset-4">
                         {project.brand?.name} <span className="font-sans text-sm text-muted-foreground">${project.brand?.ticker}</span>

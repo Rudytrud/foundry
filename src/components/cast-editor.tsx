@@ -106,7 +106,7 @@ export function CastEditor({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
-        <section className="rounded-lg border border-hairline bg-card p-5 sm:p-6">
+        <section className="rounded-md border border-hairline bg-card p-5 sm:p-6">
           <p className="eyebrow">[01] Draft</p>
           <h2 className="mt-3 font-display text-3xl leading-none">Ask a model</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -126,7 +126,7 @@ export function CastEditor({
             {busy === "ai" ? "Asking the provider…" : "Draft with the model"}
           </Button>
           {aiNote ? (
-            <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+            <div className="mt-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
               <p>{aiNote.error}</p>
               {aiNote.missing?.length ? (
                 <p className="mt-1 font-mono text-xs">Missing: {aiNote.missing.join(", ")}</p>
@@ -135,7 +135,7 @@ export function CastEditor({
           ) : null}
         </section>
 
-        <section className="grid gap-4 rounded-lg border border-hairline bg-card p-5 sm:p-6">
+        <section className="grid gap-4 rounded-md border border-hairline bg-card p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" value={form.name} onChange={(value) => set("name", value)} maxLength={32} />
             <Field
@@ -192,7 +192,7 @@ export function CastEditor({
             <label className="grid gap-2 text-sm font-medium">
               Cluster
               <select
-                className="h-11 rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-orange focus-visible:ring-1 focus-visible:ring-orange"
+                className="h-11 rounded-md border border-input bg-card px-3 [color-scheme:dark] text-sm text-foreground outline-none focus-visible:border-orange focus-visible:ring-1 focus-visible:ring-orange"
                 value={form.cluster}
                 onChange={(event) =>
                   set("cluster", event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")
@@ -218,11 +218,11 @@ export function CastEditor({
         </section>
       </div>
       <aside className="lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-lg border border-hairline bg-card p-5">
+        <div className="rounded-md border border-hairline bg-card p-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             alt=""
-            className="aspect-square w-full rounded-lg border border-hairline"
+            className="aspect-square w-full rounded-md border border-hairline"
             src={`data:image/svg+xml;utf8,${encodeURIComponent(preview)}`}
           />
           <p className="mt-4 font-display text-3xl leading-none">{form.name || "Untitled cast"}</p>

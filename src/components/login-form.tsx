@@ -43,7 +43,7 @@ export function LoginForm({ url, publishableKey }: { url: string; publishableKey
 
   return (
     <form
-      className="grid max-w-md gap-5 rounded-lg border border-hairline bg-card p-6"
+      className="grid max-w-md gap-5 rounded-md border border-hairline bg-card p-6"
       onSubmit={(event) => {
         event.preventDefault();
         void submit("in");

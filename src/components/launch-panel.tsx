@@ -208,10 +208,10 @@ export function LaunchPanel({
             : "Ready";
 
   return (
-    <section aria-labelledby="launch-title" data-tone="charcoal" className="tone-charcoal overflow-hidden rounded-lg border border-charcoal shadow-[0_30px_60px_-30px_rgba(24,24,24,0.55)]">
+    <section aria-labelledby="launch-title" data-tone="charcoal" className="tone-charcoal overflow-hidden rounded-md border border-hairline shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)]">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline p-5 sm:p-6">
         <div>
-          <p className="eyebrow !text-orange">[Launch] Token-2022 · {clusterLabel(cast.cluster)}</p>
+          <p className="eyebrow !text-orange">Inspection · Token-2022 · {clusterLabel(cast.cluster)}</p>
           <h2 id="launch-title" className="display-section mt-3 !text-4xl sm:!text-5xl">
             Sign the <em>mint</em>
           </h2>
@@ -300,7 +300,7 @@ export function LaunchPanel({
           </p>
         ) : null}
         {phase.name === "error" ? (
-          <div role="alert" className="mt-5 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          <div role="alert" className="mt-5 rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             <p>{phase.message}</p>
             {phase.missing?.length ? (
               <p className="mt-1 font-mono text-xs">Missing: {phase.missing.join(", ")}</p>
@@ -308,7 +308,7 @@ export function LaunchPanel({
           </div>
         ) : null}
         {phase.name === "published" ? (
-          <p role="status" className="mt-5 rounded-lg border border-hairline bg-background p-4 text-sm">
+          <p role="status" className="mt-5 rounded-md border border-hairline bg-background p-4 text-sm">
             Recorded after confirmation.{" "}
             <a className="inline-flex items-center gap-1 underline decoration-current/40 underline-offset-4 hover:decoration-current" href={explorerTx(phase.signature, cast.cluster)}>
               View the transaction <ArrowUpRight className="size-3.5" />

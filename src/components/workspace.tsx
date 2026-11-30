@@ -156,13 +156,16 @@ export function Workspace({
   const title = project?.brand?.name || preferredName || "Untitled project";
 
   return (
-    <div className="bg-[#E7E1D4]">
+    <div className="bg-carbon">
       {/* Toolbar */}
-      <div data-tone="charcoal" className="tone-charcoal -mt-[68px] pt-[68px]">
+      <div data-tone="charcoal" className="tone-charcoal steel-surface relative -mt-[68px] border-b border-hairline pt-[68px]">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-molten/70 via-molten/20 to-transparent" />
         <div className="page-grid flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
           <div className="min-w-0 flex-1 basis-56">
-            <p className="eyebrow flex items-center gap-2">
-              <span className={`size-1.5 rounded-full ${persistence === "supabase" ? "bg-orange" : "bg-silver"}`} />
+            <p className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-molten">Workshop</span>
+              <span aria-hidden>·</span>
+              <span className={`size-1.5 rounded-full ${persistence === "supabase" ? "bg-molten" : "bg-silver"}`} />
               {persistence === "local" ? "Local file store · not Supabase" : "Saved to your Supabase account"}
             </p>
             <h1 className="mt-2 truncate font-display text-2xl leading-none sm:text-3xl">{title}</h1>
@@ -186,7 +189,12 @@ export function Workspace({
               })}
             </div>
             <p className="eyebrow mt-2">
-              {completed} of {AGENT_ORDER.length} agents complete
+              Production status ·{" "}
+              {running
+                ? `${activeAgent ? agentLabel(activeAgent) : "Agents"} working`
+                : completed === AGENT_ORDER.length
+                  ? "Finished project"
+                  : `${completed} of ${AGENT_ORDER.length} agents complete`}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -201,7 +209,7 @@ export function Workspace({
         </div>
         {notice ? (
           <div className="page-grid pb-4">
-            <p role="status" className="flex items-start gap-3 rounded-lg border border-orange/50 bg-orange/10 px-4 py-3 text-sm">
+            <p role="status" className="flex items-start gap-3 rounded-md border border-molten/50 bg-molten/10 px-4 py-3 text-sm">
               <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-orange" />
               <span className="min-w-0 break-words">{notice}</span>
             </p>
@@ -210,7 +218,7 @@ export function Workspace({
       </div>
 
       {/* Mobile panel switcher */}
-      <div data-tone="charcoal" className="tone-charcoal sticky top-[68px] z-30 border-t border-hairline lg:hidden">
+      <div data-tone="charcoal" className="tone-charcoal sticky top-[68px] z-30 border-b border-hairline bg-carbon/95 backdrop-blur lg:hidden">
         <div className="page-grid flex gap-1 py-2" role="tablist" aria-label="Workspace panels">
           {(["configure", "preview", "agents"] as const).map((item) => (
             <button
@@ -219,9 +227,9 @@ export function Workspace({
               role="tab"
               aria-selected={panel === item}
               onClick={() => setPanel(item)}
-              className={`h-10 flex-1 rounded-lg font-mono text-[0.6875rem] tracking-[0.12em] uppercase transition-colors ${panel === item ? "bg-orange text-charcoal" : "text-muted-foreground hover:bg-foreground/10"}`}
+              className={`h-10 flex-1 rounded-md font-mono text-[0.6875rem] tracking-[0.12em] uppercase transition-colors ${panel === item ? "bg-orange text-charcoal" : "text-muted-foreground hover:bg-foreground/10"}`}
             >
-              {item}
+              {item === "configure" ? "Brief" : item === "preview" ? "Preview" : "Production"}
             </button>
           ))}
         </div>
@@ -230,11 +238,11 @@ export function Workspace({
       <div className="grid lg:h-[calc(100dvh-148px)] lg:min-h-[640px] lg:grid-cols-[320px_minmax(0,1fr)_320px] xl:grid-cols-[360px_minmax(0,1fr)_340px]">
         {/* Left: configuration */}
         <section
-          aria-label="Configure"
+          aria-label="Project requirements"
           data-tone="charcoal"
-          className={`tone-charcoal ${panel === "configure" ? "block" : "hidden"} min-h-[70vh] space-y-7 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
+          className={`tone-charcoal border-r border-hairline bg-[#151716] ${panel === "configure" ? "block" : "hidden"} min-h-[70vh] space-y-7 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
         >
-          <Group title="Brief">
+          <Group title="Requirements">
             <Field label="Description" value={prompt} onChange={setPrompt} area />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Name" value={preferredName} onChange={setPreferredName} />
@@ -278,7 +286,7 @@ export function Workspace({
             <Field label="Introduction post" value={introPost} onChange={setIntroPost} area />
             <Field label="Announcement" value={announcement} onChange={setAnnouncement} area />
           </Group>
-          <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-hairline bg-background/95 p-4 backdrop-blur lg:-mx-6 lg:px-6">
+          <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-hairline bg-[#151716]/95 p-4 backdrop-blur lg:-mx-6 lg:px-6">
             <Button type="button" size="lg" className="flex-1" onClick={() => void run()} disabled={busy !== null}>
               {running ? "Running the next agent…" : "Run agents"}
               {running ? null : <ArrowUpRight />}
@@ -292,19 +300,20 @@ export function Workspace({
         {/* Centre: live preview canvas */}
         <section
           aria-label="Preview"
-          className={`${panel === "preview" ? "block" : "hidden"} min-w-0 p-4 lg:block lg:overflow-y-auto lg:p-8`}
+          className={`relative ${panel === "preview" ? "block" : "hidden"} min-w-0 bg-[radial-gradient(70%_50%_at_50%_105%,rgb(255_81_0/0.16),transparent_70%),linear-gradient(180deg,#1B1D1C,#111210)] p-4 lg:block lg:overflow-y-auto lg:p-8`}
         >
           {project ? (
             <div className="mx-auto max-w-[1100px]">
-              <div className="overflow-hidden rounded-lg border border-charcoal/20 bg-white shadow-[0_30px_60px_-30px_rgba(24,24,24,0.45)]">
-                <div className="flex items-center gap-2 border-b border-charcoal/15 bg-[#F1ECE1] px-3 py-2">
-                  <span className="size-2.5 rounded-full bg-charcoal/20" />
-                  <span className="size-2.5 rounded-full bg-charcoal/20" />
-                  <span className="size-2.5 rounded-full bg-charcoal/20" />
-                  <span className="ml-3 truncate rounded bg-white/70 px-3 py-0.5 font-mono text-[0.6875rem] text-charcoal/60">
+              <p className="eyebrow mb-3 flex items-center gap-2"><span className="size-1.5 rounded-full bg-molten" />Live preview · {project.visibility === "published" ? "Published" : "Draft"}</p>
+              <div data-tone="ivory" className="tone-ivory overflow-hidden rounded-md border border-ash/25 bg-white shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85),0_0_90px_-40px_rgba(255,81,0,0.5)]">
+                <div className="flex items-center gap-2 border-b border-carbon/15 bg-[#DAD5CB] px-3 py-2">
+                  <span className="size-2.5 rounded-full bg-carbon/25" />
+                  <span className="size-2.5 rounded-full bg-carbon/25" />
+                  <span className="size-2.5 rounded-full bg-carbon/25" />
+                  <span className="ml-3 truncate rounded bg-white/70 px-3 py-0.5 font-mono text-[0.6875rem] text-carbon/60">
                     /p/{project.slug}
                   </span>
-                  <span className="ml-auto font-mono text-[0.625rem] tracking-[0.14em] text-charcoal/50 uppercase">
+                  <span className="ml-auto font-mono text-[0.625rem] tracking-[0.14em] text-carbon/50 uppercase">
                     {project.visibility === "published" ? "Published" : "Draft"}
                   </span>
                 </div>
@@ -331,13 +340,13 @@ export function Workspace({
 
         {/* Right: agent activity + assets */}
         <aside
-          aria-label="Agents and assets"
+          aria-label="Production line and assets"
           data-tone="charcoal"
-          className={`tone-charcoal ${panel === "agents" ? "block" : "hidden"} min-h-[70vh] space-y-8 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
+          className={`tone-charcoal border-l border-hairline bg-[#151716] ${panel === "agents" ? "block" : "hidden"} min-h-[70vh] space-y-8 p-5 lg:block lg:min-h-0 lg:overflow-y-auto lg:p-6`}
         >
           <div>
-            <p className="eyebrow">Agent activity</p>
-            <ol aria-label="Agent pipeline" className="mt-4">
+            <p className="eyebrow !text-molten">Production line</p>
+            <ol aria-label="Production line" className="mt-4">
               {AGENT_ORDER.map((agent, index) => {
                 const step = stepByAgent.get(agent);
                 const status = step?.status ?? "pending";
@@ -385,13 +394,13 @@ export function Workspace({
 
           {project?.brand ? (
             <div>
-              <p className="eyebrow">Generated assets</p>
+              <p className="eyebrow !text-molten">Generated assets</p>
               <ul className="mt-4 grid grid-cols-2 gap-2">
                 {(["logo", "profile", "x", "dex", "metadata"] as const).map((kind) => (
                   <li key={kind}>
                     <a
                       href={`/api/projects/${project.id}/assets/${kind}`}
-                      className="group block overflow-hidden rounded-lg border border-hairline bg-card transition-colors hover:border-orange"
+                      className="group block overflow-hidden rounded-md border border-hairline bg-card transition-colors hover:border-molten"
                     >
                       {kind !== "metadata" ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -409,7 +418,7 @@ export function Workspace({
 
           {project ? (
             <div>
-              <p className="eyebrow">Publishing</p>
+              <p className="eyebrow !text-molten">Publishing</p>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                 Publishing makes the site public at /p/{project.slug}. Token deployment is a separate wallet-signed step.
               </p>
@@ -431,23 +440,23 @@ export function Workspace({
 
 function EmptyPreview() {
   return (
-    <div className="mx-auto grid min-h-[28rem] max-w-[900px] place-items-center rounded-lg border border-dashed border-charcoal/30 p-8">
+    <div className="mx-auto grid min-h-[28rem] max-w-[900px] place-items-center rounded-md border border-dashed border-ash/25 p-8">
       <div className="w-full max-w-md text-center">
-        <div aria-hidden className="mx-auto mb-8 grid gap-2 rounded-lg border border-charcoal/15 bg-white/60 p-4 text-left">
+        <div aria-hidden className="mx-auto mb-8 grid gap-2 rounded-md border border-ash/15 bg-ash/5 p-4 text-left">
           <div className="flex items-center gap-2">
-            <span className="size-6 rounded bg-orange/70" />
-            <span className="h-2 w-20 rounded bg-charcoal/15" />
+            <span className="size-6 rounded-sm bg-molten/80" />
+            <span className="h-2 w-20 rounded bg-ash/15" />
           </div>
-          <span className="mt-3 h-6 w-3/4 rounded bg-charcoal/15" />
-          <span className="h-2 w-1/2 rounded bg-charcoal/10" />
+          <span className="mt-3 h-6 w-3/4 rounded bg-ash/15" />
+          <span className="h-2 w-1/2 rounded bg-ash/10" />
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <span className="h-14 rounded bg-charcoal/10" />
-            <span className="h-14 rounded bg-charcoal/10" />
-            <span className="h-14 rounded bg-charcoal/10" />
+            <span className="h-14 rounded bg-ash/10" />
+            <span className="h-14 rounded bg-ash/10" />
+            <span className="h-14 rounded bg-ash/10" />
           </div>
         </div>
         <p className="font-display text-2xl leading-tight">No project yet</p>
-        <p className="mt-2 text-sm leading-relaxed text-charcoal/70">
+        <p className="mt-2 text-sm leading-relaxed text-ash/70">
           Describe the project on the left, then run the agents. The live preview opens once the project is saved.
         </p>
       </div>
@@ -458,7 +467,7 @@ function EmptyPreview() {
 type ProjectUtility = "analytics" | "meme" | "arcade";
 
 const selectClass =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-orange focus-visible:ring-1 focus-visible:ring-orange md:text-sm";
+  "h-11 w-full rounded-md border border-input bg-card px-3 [color-scheme:dark] text-sm text-foreground outline-none focus-visible:border-orange focus-visible:ring-1 focus-visible:ring-orange md:text-sm";
 
 function StatusChip({ status }: { status: AgentStatus }) {
   if (status === "running") {
@@ -477,7 +486,7 @@ function StatusChip({ status }: { status: AgentStatus }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid min-w-0 gap-4 border-t border-hairline pt-4">
-      <legend className="eyebrow float-left mb-4 w-full !text-orange">{title}</legend>
+      <legend className="eyebrow float-left mb-4 w-full !text-molten">{title}</legend>
       {children}
     </fieldset>
   );

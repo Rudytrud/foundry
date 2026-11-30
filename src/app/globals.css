@@ -11,6 +11,11 @@
   --color-charcoal: var(--charcoal);
   --color-ivory: var(--ivory);
   --color-silver: var(--silver);
+  --color-carbon: var(--carbon);
+  --color-steel: var(--steel);
+  --color-molten: var(--molten);
+  --color-amber: var(--amber);
+  --color-ash: var(--ash);
   --radius-pill: 999px;
 
   --color-background: var(--background);
@@ -62,98 +67,127 @@
 }
 
 
-/* ───────── Industrial Orange tokens ─────────
-   Brand: --orange #FF5500, --orange-2 #FF8A3D, --charcoal #181818, --ivory #F5F1E9, --silver #A5A5A5.
-   Sections set data-tone + .tone-* which re-point the semantic tokens below. */
-:root {
-  --orange: #FF5500;
-  --orange-2: #FF8A3D;
-  --charcoal: #181818;
-  --ivory: #F5F1E9;
-  --silver: #A5A5A5;
+/* ───────── Foundry v3 tokens ─────────
+   Carbon #111210 · Steel #292B2A · Molten #FF5100 · Amber #FFAD42 · Ash #E8E4DC.
+   Legacy names kept as aliases (charcoal = carbon, ivory = ash, orange-2 = amber) so older pages still resolve.
+   Sections set data-tone + .tone-* which re-point the semantic tokens below.
+   "orange" tone is now a molten-lit carbon surface (no flat orange fields, brief s3). */
+:root,
+.tone-ivory {
+  --carbon: #111210;
+  --steel: #292B2A;
+  --molten: #FF5100;
+  --amber: #FFAD42;
+  --ash: #E8E4DC;
 
-  /* legacy aliases (v1 class names still used across pages) */
-  --ink: var(--charcoal);
-  --stone: var(--ivory);
-  --surface: #EBE5D9;
-  --forge: var(--orange);
+  --orange: var(--molten);
+  --orange-2: var(--amber);
+  --charcoal: var(--carbon);
+  --ivory: var(--ash);
+  --silver: #8E8F8A;
 
-  --background: var(--ivory);
-  --foreground: var(--charcoal);
-  --hairline: rgb(24 24 24 / 0.14);
-  --em: #D93F00;
-  --card: #FBF9F4;
-  --card-foreground: var(--charcoal);
-  --popover: #FBF9F4;
-  --popover-foreground: var(--charcoal);
-  --primary: var(--orange);
-  --primary-foreground: var(--charcoal);
-  --secondary: #EBE5D9;
-  --secondary-foreground: var(--charcoal);
-  --muted: #EBE5D9;
-  --muted-foreground: #5E5A52;
-  --accent: #FFE3D2;
-  --accent-foreground: var(--charcoal);
+  --ink: var(--carbon);
+  --stone: var(--ash);
+  --surface: #DAD5CB;
+  --forge: var(--molten);
+
+  /* layout system: one width, one gutter, one section rhythm */
+  --max-w: 1360px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-y: clamp(5rem, 9vw, 8.5rem);
+  --nav-h: 68px;
+
+  --background: var(--ash);
+  --foreground: var(--carbon);
+  --hairline: rgb(17 18 16 / 0.16);
+  --em: #D94400;
+  --card: #F0EDE6;
+  --card-foreground: var(--carbon);
+  --popover: #F0EDE6;
+  --popover-foreground: var(--carbon);
+  --primary: var(--molten);
+  --primary-foreground: var(--carbon);
+  --secondary: #DAD5CB;
+  --secondary-foreground: var(--carbon);
+  --muted: #DAD5CB;
+  --muted-foreground: #5B5850;
+  --accent: #F6D9C7;
+  --accent-foreground: var(--carbon);
   --destructive: #B3261E;
-  --border: rgb(24 24 24 / 0.14);
-  --input: rgb(24 24 24 / 0.3);
-  --ring: var(--orange);
-  --chart-1: #FF5500;
-  --chart-2: #FF8A3D;
-  --chart-3: #181818;
-  --chart-4: #A5A5A5;
-  --chart-5: #5E5A52;
-  --radius: 0.5rem;
-  --sidebar: var(--ivory);
-  --sidebar-foreground: var(--charcoal);
-  --sidebar-primary: var(--orange);
-  --sidebar-primary-foreground: var(--charcoal);
-  --sidebar-accent: #EBE5D9;
-  --sidebar-accent-foreground: var(--charcoal);
-  --sidebar-border: rgb(24 24 24 / 0.14);
-  --sidebar-ring: var(--orange);
+  --border: rgb(17 18 16 / 0.16);
+  --input: rgb(17 18 16 / 0.32);
+  --ring: var(--molten);
+  --chart-1: #FF5100;
+  --chart-2: #FFAD42;
+  --chart-3: #292B2A;
+  --chart-4: #8E8F8A;
+  --chart-5: #5B5850;
+  --radius: 0.375rem;
+  --sidebar: var(--ash);
+  --sidebar-foreground: var(--carbon);
+  --sidebar-primary: var(--molten);
+  --sidebar-primary-foreground: var(--carbon);
+  --sidebar-accent: #DAD5CB;
+  --sidebar-accent-foreground: var(--carbon);
+  --sidebar-border: rgb(17 18 16 / 0.16);
+  --sidebar-ring: var(--molten);
 }
 
-/* Section tones: put on a <section data-tone="..."> to flip every semantic token inside. */
+/* Dark (carbon + steel) surface. .tone-orange is an alias: carbon lit by a molten glow. */
+.tone-charcoal,
 .tone-orange {
-  --background: var(--orange);
-  --foreground: var(--charcoal);
-  --muted-foreground: rgb(24 24 24 / 0.72);
-  --hairline: rgb(24 24 24 / 0.25);
-  --border: rgb(24 24 24 / 0.25);
-  --input: rgb(24 24 24 / 0.4);
-  --card: #E64C00;
-  --muted: #E64C00;
-  --primary: var(--charcoal);
-  --primary-foreground: var(--ivory);
-  --ring: var(--charcoal);
-  --em: var(--ivory);
-  background: var(--orange);
-  color: var(--charcoal);
+  --background: var(--carbon);
+  --foreground: var(--ash);
+  --muted-foreground: rgb(232 228 220 / 0.64);
+  --hairline: rgb(232 228 220 / 0.14);
+  --border: rgb(232 228 220 / 0.14);
+  --input: rgb(232 228 220 / 0.28);
+  --card: #1A1C1B;
+  --card-foreground: var(--ash);
+  --muted: #1A1C1B;
+  --secondary: var(--steel);
+  --secondary-foreground: var(--ash);
+  --accent: var(--steel);
+  --accent-foreground: var(--ash);
+  --primary: var(--molten);
+  --primary-foreground: var(--carbon);
+  --ring: var(--molten);
+  --em: var(--molten);
+  --destructive: #FF8A78;
+  background: var(--carbon);
+  color: var(--ash);
+}
+.tone-orange {
+  background:
+    radial-gradient(70% 90% at 85% 100%, rgb(255 81 0 / 0.28), transparent 70%),
+    var(--carbon);
 }
 .tone-ivory {
-  background: var(--ivory);
-  color: var(--charcoal);
+  background: var(--ash);
+  color: var(--carbon);
 }
-.tone-charcoal {
-  --background: var(--charcoal);
-  --foreground: var(--ivory);
-  --muted-foreground: rgb(245 241 233 / 0.62);
-  --hairline: rgb(245 241 233 / 0.16);
-  --border: rgb(245 241 233 / 0.16);
-  --input: rgb(245 241 233 / 0.3);
-  --card: #232323;
-  --card-foreground: var(--ivory);
-  --muted: #232323;
-  --secondary: #2B2B2B;
-  --secondary-foreground: var(--ivory);
-  --accent: #2B2B2B;
-  --accent-foreground: var(--ivory);
-  --primary: var(--orange);
-  --primary-foreground: var(--charcoal);
-  --em: var(--orange-2);
-  background: var(--charcoal);
-  color: var(--ivory);
+
+/* Industrial surfaces: brushed steel grain + atmospheric light. Pure CSS/SVG, no assets. */
+.steel-surface {
+  background-color: var(--steel);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%, rgb(0 0 0 / 0.25)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+}
+.carbon-surface {
+  background-color: var(--carbon);
+  background-image:
+    radial-gradient(60% 50% at 20% 0%, rgb(232 228 220 / 0.06), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 4px);
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -163,7 +197,8 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
-    color-scheme: light;
+    color-scheme: dark;
+    scroll-padding-top: var(--nav-h);
   }
   body {
     @apply bg-background text-foreground;
@@ -186,7 +221,7 @@
   letter-spacing: -0.035em;
 }
 .display-hero {
-  font-size: clamp(3.2rem, 8.6vw, 9rem);
+  font-size: clamp(3rem, 6.4vw, 6.75rem);
   line-height: 0.86;
   letter-spacing: -0.055em;
   font-weight: 700;
@@ -207,7 +242,7 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   line-height: 1;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
@@ -215,9 +250,25 @@
 .page-grid {
   margin-inline: auto;
   width: 100%;
-  max-width: 1520px;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  max-width: var(--max-w);
+  padding-inline: var(--gutter);
 }
+.section-y { padding-block: var(--section-y); }
+
+/* Molten text: heat gradient used only on the single hero/section accent word */
+.molten-text {
+  background: linear-gradient(180deg, var(--amber) 0%, var(--molten) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero entrance: content is in the server HTML; this only enhances (ends fully visible) */
+.forge-in { animation: forge-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+@keyframes forge-in { from { opacity: 0.35; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.heat-pulse { animation: heat-pulse 4.5s ease-in-out infinite; }
+@keyframes heat-pulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .forge-in, .heat-pulse { animation: none; } }
 
 /* Section-colour transition helper: nav and sections ease between tones */
 .tone-ease { transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease; }
@@ -248,7 +299,7 @@
 .hw-tick { animation: hw-tick 7s ease infinite; animation-delay: calc(var(--i) * 0.7s); }
 @keyframes hw-tick { 0%, 6% { opacity: 0.25; } 14%, 90% { opacity: 1; } 100% { opacity: 0.25; } }
 .hw-pulse { animation: hw-pulse 2.4s ease-in-out infinite; }
-@keyframes hw-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 85 0 / 0.25); } }
+@keyframes hw-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 81 0 / 0.25); } }
 @media (prefers-reduced-motion: reduce) {
   .hw-type, .hw-chip, .hw-tick, .hw-pulse { animation: none !important; }
 }
@@ -257,3 +308,20 @@
 .ws-bar { animation: ws-bar 1.3s ease-in-out infinite; }
 @keyframes ws-bar { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
 @media (prefers-reduced-motion: reduce) { .ws-bar { animation: none; width: 100%; opacity: 0.6; } }
+
+/* Production-line station motion (only the lit station animates; all of it is decorative) */
+.st-scene { --st-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.is-on .st-press { animation: st-press 3.6s var(--st-ease) infinite; }
+@keyframes st-press { 0%, 100% { transform: translateY(-26px); } 42%, 58% { transform: translateY(0); } }
+.is-on .st-scan { animation: st-scan 4.2s ease-in-out infinite; }
+@keyframes st-scan { 0%, 100% { transform: translateX(-96px); } 50% { transform: translateX(96px); } }
+.is-on .st-arm { animation: st-arm 4.4s var(--st-ease) infinite; }
+@keyframes st-arm { 0%, 100% { transform: translateY(-30px); } 45%, 60% { transform: translateY(0); } }
+.is-on .st-laser { animation: st-laser 3.2s ease-in-out infinite; }
+@keyframes st-laser { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(70px); } }
+.is-on .st-glow { animation: heat-pulse 3.5s ease-in-out infinite; }
+.is-on .st-jaw-l { animation: st-jaw-l 4s var(--st-ease) infinite; }
+.is-on .st-jaw-r { animation: st-jaw-r 4s var(--st-ease) infinite; }
+@keyframes st-jaw-l { 0%, 100% { transform: translateX(-16px); } 45%, 60% { transform: translateX(0); } }
+@keyframes st-jaw-r { 0%, 100% { transform: translateX(16px); } 45%, 60% { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .is-on [class*="st-"] { animation: none !important; } }

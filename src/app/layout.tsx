@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: "Foundry",
     template: "%s · Foundry",
   },
-  description: "From idea to launch. Build a brand, website, utility, and Solana token from a single prompt.",
+  description: "Where ideas are forged. One prompt, six AI agents: brand, website, utility and a Token-2022 deployment for your Solana project.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

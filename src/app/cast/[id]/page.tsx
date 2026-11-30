@@ -76,7 +76,7 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
       <div className="page-grid grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-lg border border-hairline" />
+          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-md border border-hairline" />
           <div className="mt-6 flex flex-wrap gap-2">
             <Badge>${cast.ticker}</Badge>
             <Badge variant="outline">{clusterLabel(cast.cluster)}</Badge>
