@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { metadataUri, resolveSiteUrl } from "@/lib/integrations";
+import { getProjectStore } from "@/lib/projects";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -11,26 +12,29 @@ export async function GET(_request: Request, context: Context) {
   try {
     const store = await getStore();
     const cast = await store.get(id);
-    if (!cast) {
-      return NextResponse.json({ error: "Cast not found." }, { status: 404 });
+    const project = cast ? null : await (await getProjectStore()).get(id);
+    const brand = project?.brand;
+    if (!cast && !brand) {
+      return NextResponse.json({ error: "Not found." }, { status: 404 });
     }
     const site = resolveSiteUrl();
-    const image = site.url ? `${site.url}/api/mark/${cast.id}` : null;
+    const recordId = cast?.id ?? project!.id;
+    const image = site.url ? `${site.url}/api/mark/${recordId}` : null;
     return NextResponse.json(
       {
-        name: cast.name,
-        symbol: cast.ticker,
-        description: cast.description,
-        image,
-        external_url: cast.website || site.url,
+        name: cast?.name ?? brand!.name,
+        symbol: cast?.ticker ?? brand!.ticker,
+        description: cast?.description ?? brand!.description,
+        image: brand?.imageUrl || image,
+        external_url: cast?.website || project?.website || site.url,
         attributes: [],
         properties: {
-          tagline: cast.tagline,
-          lore: cast.lore,
-          website: cast.website,
-          twitter: cast.twitter,
-          telegram: cast.telegram,
-          metadataUri: site.url ? metadataUri(site.url, cast.id) : null,
+          tagline: cast?.tagline ?? brand?.tagline ?? "",
+          lore: cast?.lore ?? "",
+          website: cast?.website ?? project?.website ?? "",
+          twitter: cast?.twitter ?? project?.twitter ?? "",
+          telegram: cast?.telegram ?? project?.telegram ?? "",
+          metadataUri: site.url ? metadataUri(site.url, recordId) : null,
         },
       },
       {

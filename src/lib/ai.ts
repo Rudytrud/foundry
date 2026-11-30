@@ -203,3 +203,58 @@ export async function draftWithModel(
     model: selected.provider.model,
   };
 }
+
+export async function completeJson(
+  system: string,
+  user: string,
+  env: Env = process.env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ json: unknown; provider: string; model: string }> {
+  const selected = selectAiProvider(env);
+  if (!selected.provider) {
+    throw new IntegrationError(
+      "No AI provider is configured. Foundry will not invent this output.",
+      "integration_unconfigured",
+      { missing: selected.missing },
+    );
+  }
+  const response = await fetchImpl(selected.provider.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${selected.provider.key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: selected.provider.model,
+      temperature: 0.7,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+    }),
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new IntegrationError(
+      `The ${selected.provider.id} provider returned ${response.status}. ${body.slice(0, 280)}`,
+      "integration_failed",
+      { status: 502 },
+    );
+  }
+  let content = "";
+  try {
+    const parsed = JSON.parse(body) as { choices?: { message?: { content?: string } }[] };
+    content = parsed.choices?.[0]?.message?.content ?? "";
+  } catch {
+    throw new IntegrationError("The provider response could not be read.", "integration_failed", {
+      status: 502,
+    });
+  }
+  const cleaned = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return { json: JSON.parse(cleaned), provider: selected.provider.id, model: selected.provider.model };
+  } catch {
+    throw new IntegrationError("The model response was not JSON.", "integration_failed", { status: 502 });
+  }
+}

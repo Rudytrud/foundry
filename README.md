@@ -1,6 +1,8 @@
 # Foundry
 
-Foundry is a Solana launchpad. You draft a token (by hand, or with a model when a provider key is set), then your wallet signs a Token-2022 mint. The app records the cast as launched only after the cluster confirms the signature, the on-chain name and supply match the draft, and mint authority is revoked.
+Foundry turns one prompt into a launch project: brand, website, one of three utilities, launch copy, and an optional Token-2022 mint. A mint is recorded only after the cluster confirms the signature, the name, the ticker, the supply, and the metadata URI.
+
+The public site for a published project is `/p/project-name`.
 
 ## Run locally
 
@@ -21,9 +23,13 @@ Copy `.env.example` to `.env.local` and fill in what you have. Missing keys are 
 
 Without Supabase, drafts live in `.data/casts.json` on this machine. That file is gitignored. On Vercel, drafts are refused until Supabase is configured, because the serverless disk does not keep them.
 
+## Agents
+
+Run agents from the project workspace. Brand and Content call the configured model. Design, Build, Validation, and Launch are deterministic. If no model key is set, Brand can still assemble a geometric identity from a name and ticker you typed, and it records that the model was not called. Content stops until you write the copy or add a key. Image artwork is requested only when `IMAGE_PROVIDER=openai`. Otherwise the mark is geometric.
+
 ## Persistence
 
-Apply `supabase/migrations/20261130120000_foundry.sql` to a Supabase project, then set:
+Apply both files in `supabase/migrations` to a Supabase project, then set:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)

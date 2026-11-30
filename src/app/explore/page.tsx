@@ -1,71 +1,71 @@
-import { CastCard } from "@/components/cast-card";
+import Link from "next/link";
 import { SiteFrame } from "@/components/site-frame";
 import { isIntegrationError } from "@/lib/errors";
-import { getStore } from "@/lib/store";
-import type { Cluster } from "@/lib/types";
+import { getProjectStore } from "@/lib/projects";
 
 export const dynamic = "force-dynamic";
-
 export const metadata = { title: "Explore" };
 
-export default async function ExplorePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cluster?: string }>;
-}) {
-  const params = await searchParams;
-  const cluster: Cluster | undefined =
-    params.cluster === "devnet" || params.cluster === "mainnet-beta" ? params.cluster : undefined;
+export default async function ExplorePage() {
   try {
-    const store = await getStore();
-    const casts = await store.listPublished(cluster);
+    const store = await getProjectStore();
+    const projects = await store.listPublished();
     return (
       <SiteFrame>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-display text-4xl sm:text-5xl">Explore</h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">
-              Only casts whose mint transaction was confirmed on chain.{" "}
-              {store.mode === "local" ? "This list is the local file store." : "This list is Supabase."}
+        <div className="mx-auto w-full max-w-6xl px-5 py-14">
+          <h1 className="font-display text-5xl">Explore</h1>
+          <p className="mt-3 max-w-xl text-[#73736F]">
+            Published Foundry projects. Contract addresses appear only after a confirmed deployment. Market figures are not shown here.
+          </p>
+          {projects.length === 0 ? (
+            <p className="mt-10 border border-[#DCDAD4] bg-white p-6 text-sm text-[#73736F]">
+              No published projects yet.
             </p>
-          </div>
-          <div className="flex gap-2 text-sm">
-            <Filter href="/explore" active={!cluster} label="All" />
-            <Filter href="/explore?cluster=devnet" active={cluster === "devnet"} label="Devnet" />
-            <Filter href="/explore?cluster=mainnet-beta" active={cluster === "mainnet-beta"} label="Mainnet" />
+          ) : (
+            <ul className="mt-10 divide-y divide-[#DCDAD4] border-y border-[#DCDAD4]">
+              {projects.map((project) => (
+                <li key={project.id} className="grid gap-2 py-5 md:grid-cols-[72px_1fr_140px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/projects/${project.id}/assets/logo`} alt="" className="size-14 border border-[#DCDAD4]" />
+                  <div>
+                    <Link href={`/p/${project.slug}`} className="text-xl">
+                      {project.brand?.name} <span className="text-[#73736F]">${project.brand?.ticker}</span>
+                    </Link>
+                    <p className="mt-1 text-sm text-[#73736F]">{project.brand?.description}</p>
+                    <p className="mt-2 text-xs text-[#73736F]">
+                      {project.utility} · {project.publishedAt ? new Date(project.publishedAt).toLocaleDateString("en-US") : ""}
+                    </p>
+                  </div>
+                  <div className="text-sm">
+                    <p>{project.launch.mint ? "Deployed" : "Not deployed"}</p>
+                    {project.launch.mint ? <p className="mt-1 break-all text-[#73736F]">{project.launch.mint}</p> : null}
+                    <Link href={`/p/${project.slug}`} className="mt-2 inline-block underline">
+                      Website
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-12">
+            <p className="text-sm text-[#73736F]">Demonstrations. Not live projects.</p>
+            <ul className="mt-3 text-sm">
+              <li className="border-t border-[#DCDAD4] py-3">Ledger Mark · analytics · no contract</li>
+              <li className="border-t border-[#DCDAD4] py-3">Night Arcade · arcade · no contract</li>
+            </ul>
           </div>
         </div>
-        {casts.length === 0 ? (
-          <p className="mt-8 rounded-xl bg-card p-6 text-sm text-muted-foreground ring-1 ring-foreground/10">
-            Nothing confirmed{cluster ? ` on ${cluster}` : ""} yet.
-          </p>
-        ) : (
-          <div className="mt-8 grid gap-3 md:grid-cols-2">
-            {casts.map((cast) => (
-              <CastCard key={cast.id} cast={cast} />
-            ))}
-          </div>
-        )}
       </SiteFrame>
     );
   } catch (error) {
-    const message = isIntegrationError(error) ? error.message : "The explore list failed to load.";
+    const message = isIntegrationError(error) ? error.message : "The directory could not be loaded.";
     return (
       <SiteFrame>
-        <h1 className="font-display text-4xl">Explore</h1>
-        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">{message}</p>
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <h1 className="font-display text-5xl">Explore</h1>
+          <p className="mt-4 text-sm">{message}</p>
+        </div>
       </SiteFrame>
     );
   }
-}
-
-function Filter({ href, label, active }: { href: string; label: string; active: boolean }) {
-  return (
-    <a
-      href={href}
-      className={`rounded-full px-3 py-1 ring-1 ${active ? "bg-primary text-primary-foreground ring-primary" : "ring-foreground/15 text-muted-foreground"}`}
-    >
-      {label}
-    </a>
-  );
 }

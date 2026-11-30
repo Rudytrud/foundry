@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const outfit = Outfit({
+const sans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
-const mono = IBM_Plex_Mono({
+const mono = Geist_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -24,12 +18,12 @@ export const metadata: Metadata = {
     default: "Foundry",
     template: "%s · Foundry",
   },
-  description: "Draft a Solana token, then sign a real Token-2022 mint. Nothing is marked launched until the cluster confirms it.",
+  description: "From idea to launch. Build a brand, website, utility, and Solana token from a single prompt.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${outfit.variable} ${fraunces.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="antialiased">
         <Providers>{children}</Providers>
       </body>

@@ -34,6 +34,7 @@ export function LaunchPanel({
   metadataUri,
   siteWarning,
   blockers,
+  publishPath,
 }: {
   cast: Cast;
   rpcUrl: string | null;
@@ -41,6 +42,7 @@ export function LaunchPanel({
   metadataUri: string | null;
   siteWarning: string | null;
   blockers: string[];
+  publishPath?: string;
 }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
@@ -148,7 +150,7 @@ export function LaunchPanel({
       setPhase({ name: "working", label: "Waiting for the cluster to confirm" });
       await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, "confirmed");
       for (let attempt = 0; attempt < 8; attempt += 1) {
-        const response = await fetch(`/api/casts/${cast.id}/publish`, {
+        const response = await fetch(publishPath ?? `/api/casts/${cast.id}/publish`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -162,10 +164,12 @@ export function LaunchPanel({
           missing?: string[];
           retry?: boolean;
           cast?: { mint: string };
+          project?: { launch?: { mint?: string | null }; slug?: string };
         };
-        if (response.ok && body.cast?.mint) {
+        const confirmedMint = body.cast?.mint || body.project?.launch?.mint;
+        if (response.ok && confirmedMint) {
           setPhase({ name: "published", signature });
-          router.push(`/t/${body.cast.mint}`);
+          router.push(body.project?.slug ? `/p/${body.project.slug}` : `/t/${confirmedMint}`);
           router.refresh();
           return;
         }
