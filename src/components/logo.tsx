@@ -1,13 +1,23 @@
-export function Logo({ className = "size-8" }: { className?: string }) {
+/** Small "F" mark: a forged bar-and-stem monogram with one cut corner. */
+export function LogoMark({ className = "size-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect x="4" y="5" width="10" height="3" fill="#171717" />
-      <rect x="18" y="5" width="10" height="3" fill="#171717" />
-      <rect x="4" y="24" width="10" height="3" fill="#171717" />
-      <rect x="18" y="24" width="10" height="3" fill="#FF5A1F" />
-      <rect x="4" y="9" width="3" height="14" fill="#171717" />
-      <rect x="25" y="9" width="3" height="14" fill="#171717" />
-      <rect x="13" y="13" width="6" height="6" fill="#FF5A1F" />
+      <rect width="32" height="32" rx="9" fill="currentColor" />
+      <path d="M10 8h13v4h-9v3.5h7v4h-7V25h-4z" fill="var(--stone, #F4F2EE)" />
     </svg>
+  );
+}
+
+/** Backwards compatible alias used by older call sites. */
+export function Logo({ className = "size-7" }: { className?: string }) {
+  return <LogoMark className={className} />;
+}
+
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <LogoMark />
+      <span className="font-display text-[1.65rem] leading-none tracking-[-0.02em]">Foundry</span>
+    </span>
   );
 }

@@ -80,41 +80,48 @@ export function Arcade({
 
   return (
     <div>
-      <h2 className="text-3xl tracking-tight">Align</h2>
-      <p className="mt-2 max-w-xl text-sm text-[#73736F]">
+      <p className="font-mono text-[0.6875rem] tracking-[0.14em] uppercase opacity-70">[Utility] Arcade</p>
+      <h2 className="mt-3 font-display text-4xl leading-none">Align</h2>
+      <p className="mt-3 max-w-xl text-sm opacity-70">
         Stop the bar inside the mark. Eight rounds. No entry fee.
       </p>
-      <div className="relative mt-6 h-16 max-w-xl border border-[#DCDAD4] bg-white">
-        <div className="absolute inset-y-0 left-[42%] w-[16%] bg-[#FF5A1F]/30" />
-        <div className="absolute inset-y-1 w-1 bg-[#171717]" style={{ left: `${position}%` }} />
+      <div className="relative mt-6 h-16 max-w-xl overflow-hidden rounded-lg border border-current/25" role="img" aria-label={`Bar position ${position} percent. Target is the shaded zone in the middle.`}>
+        <div className="absolute inset-y-0 left-[42%] w-[16%] bg-current/15" />
+        <div className="absolute inset-y-1 w-1 rounded-full bg-current" style={{ left: `${position}%` }} />
       </div>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={begin} className="border border-[#171717] px-3 py-2 text-sm">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={begin} className={outlineBtn}>
           {round === 0 ? "Start" : "Replay"}
         </button>
-        <button type="button" onClick={() => void stop()} className="bg-[#FF5A1F] px-3 py-2 text-sm">
+        <button type="button" onClick={() => void stop()} className={solidBtn} style={solidStyle}>
           Stop
         </button>
         <input
           value={name}
           onChange={(event) => setName(event.target.value.slice(0, 16))}
           placeholder="Name"
-          className="border border-[#DCDAD4] bg-transparent px-3 py-2 text-sm"
+          aria-label="Leaderboard name"
+          className="h-10 rounded-full border border-current/25 bg-transparent px-4 text-sm outline-none placeholder:opacity-60 focus-visible:border-current"
         />
       </div>
-      <p className="mt-3 text-sm">
+      <p className="mt-4 font-mono text-xs tracking-[0.1em] uppercase">
         Round {Math.min(round + (running ? 1 : 0), ROUNDS)} / {ROUNDS} · Hits {hits}
       </p>
-      {message ? <p className="mt-2 text-sm text-[#73736F]">{message}</p> : null}
-      <ol className="mt-6 max-w-sm text-sm">
-        {board.length === 0 ? <li className="text-[#73736F]">No recorded scores.</li> : null}
-        {board.map((entry) => (
-          <li key={entry.nonce} className="flex justify-between border-b border-[#DCDAD4] py-2">
-            <span>{entry.name}</span>
-            <span>{entry.score}</span>
+      {message ? <p role="status" className="mt-2 text-sm opacity-70">{message}</p> : null}
+      <ol className="mt-6 max-w-sm border-t border-current/15 text-sm">
+        {board.length === 0 ? <li className="py-2 opacity-70">No recorded scores.</li> : null}
+        {board.map((entry, index) => (
+          <li key={entry.nonce} className="flex justify-between gap-4 border-b border-current/15 py-2">
+            <span><span className="mr-3 font-mono text-xs opacity-70">[{String(index + 1).padStart(2, "0")}]</span>{entry.name}</span>
+            <span className="font-mono">{entry.score}</span>
           </li>
         ))}
       </ol>
     </div>
   );
 }
+
+const outlineBtn =
+  "h-10 rounded-full border border-current/40 px-5 text-sm font-medium transition-colors hover:border-current";
+const solidBtn = "h-10 rounded-full px-5 text-sm font-medium transition-opacity hover:opacity-85";
+const solidStyle = { background: "var(--pf)", color: "var(--pb)" };

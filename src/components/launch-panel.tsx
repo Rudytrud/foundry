@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buildMintTransaction, MINT_STEPS, rentExemptSpace } from "@/lib/chain/build";
 import { clusterLabel, explorerTx, lamportsToSol } from "@/lib/format";
@@ -194,84 +196,126 @@ export function LaunchPanel({
     }
   }
 
+  const stage =
+    phase.name === "published"
+      ? "Confirmed"
+      : phase.name === "working"
+        ? "In progress"
+        : phase.name === "error"
+          ? "Needs attention"
+          : blocked
+            ? "Blocked"
+            : "Ready";
+
   return (
-    <section className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-6">
-      <p className="text-xs tracking-[0.16em] text-primary uppercase">{clusterLabel(cast.cluster)}</p>
-      <h2 className="mt-1 font-display text-3xl">Sign the mint</h2>
-      <p className="mt-2 text-sm text-muted-foreground">{rpcNote}</p>
-      {siteWarning ? <p className="mt-2 text-sm text-muted-foreground">{siteWarning}</p> : null}
-      <ol className="mt-4 space-y-1 text-sm">
-        {MINT_STEPS.map((step, index) => (
-          <li key={step}>
-            <span className="mr-2 font-mono text-xs text-muted-foreground">0{index + 1}</span>
-            {step}
-          </li>
-        ))}
-      </ol>
-      <div className="mt-4 text-sm">
-        {estimate ? (
-          <p>
-            Rent-exempt mint: {lamportsToSol(estimate.rent)} SOL. Two signatures add about{" "}
-            {lamportsToSol(estimate.fee)} SOL in fees. This is an estimate from the RPC, not a quote.
-          </p>
-        ) : estimateError ? (
-          <p className="text-destructive">Could not estimate rent. {estimateError}</p>
-        ) : rpcUrl ? (
-          <p>Reading rent from the RPC…</p>
-        ) : null}
+    <section aria-labelledby="launch-title" className="rounded-xl border border-hairline bg-card">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline p-5 sm:p-6">
+        <div>
+          <p className="eyebrow">[Launch] {clusterLabel(cast.cluster)}</p>
+          <h2 id="launch-title" className="mt-3 font-display text-4xl leading-none">
+            Sign the <em className="italic">mint</em>
+          </h2>
+        </div>
+        <Badge variant={phase.name === "error" || blocked ? "destructive" : phase.name === "published" ? "default" : "outline"}>
+          {stage}
+        </Badge>
       </div>
-      {blockers.length ? (
-        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-destructive">
-          {blockers.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      ) : null}
-      {mainnet ? (
-        <label className="mt-4 flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={accepted}
-            onChange={(event) => setAccepted(event.target.checked)}
-          />
-          <span>I understand this spends real SOL on mainnet and creates a real token.</span>
-        </label>
-      ) : (
-        <Button type="button" variant="outline" className="mt-4" onClick={airdropSol}>
-          Request 1 devnet SOL
-        </Button>
-      )}
-      {airdrop ? <p className="mt-2 text-sm text-muted-foreground">{airdrop}</p> : null}
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Button
-          type="button"
-          size="lg"
-          disabled={blocked || phase.name === "working" || (mainnet && !accepted)}
-          onClick={launch}
-        >
-          {phase.name === "working" ? phase.label : "Build, simulate, and sign"}
-        </Button>
-        <Link href={`/studio/${cast.id}`} className="inline-flex h-9 items-center text-sm underline-offset-4 hover:underline">
-          Edit the cast
-        </Link>
-      </div>
-      {phase.name === "error" ? (
-        <div className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
-          <p>{phase.message}</p>
-          {phase.missing?.length ? (
-            <p className="mt-1 font-mono text-xs">Missing: {phase.missing.join(", ")}</p>
+      <div className="grid gap-px bg-hairline lg:grid-cols-2">
+        <div className="bg-card p-5 sm:p-6">
+          <p className="eyebrow">Transaction</p>
+          <ol className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
+            {MINT_STEPS.map((step, index) => (
+              <li key={step} className="flex gap-4 py-3">
+                <span className="font-mono text-xs tracking-[0.1em] text-muted-foreground">[0{index + 1}]</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{rpcNote}</p>
+          {siteWarning ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{siteWarning}</p> : null}
+        </div>
+        <div className="bg-card p-5 sm:p-6">
+          <p className="eyebrow">Cost</p>
+          <div className="mt-4 text-sm leading-relaxed">
+            {estimate ? (
+              <p>
+                Rent-exempt mint: <span className="font-mono">{lamportsToSol(estimate.rent)} SOL</span>. Two signatures add about{" "}
+                <span className="font-mono">{lamportsToSol(estimate.fee)} SOL</span> in fees. This is an estimate from the RPC, not a quote.
+              </p>
+            ) : estimateError ? (
+              <p className="text-destructive">Could not estimate rent. {estimateError}</p>
+            ) : rpcUrl ? (
+              <p className="text-muted-foreground">Reading rent from the RPC…</p>
+            ) : (
+              <p className="text-muted-foreground">No RPC is available to estimate rent.</p>
+            )}
+          </div>
+          {blockers.length ? (
+            <div className="mt-5">
+              <p className="eyebrow text-destructive">Blockers</p>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-destructive">
+                {blockers.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
-      ) : null}
-      {phase.name === "published" ? (
-        <p className="mt-4 text-sm">
-          Recorded after confirmation.{" "}
-          <a className="underline" href={explorerTx(phase.signature, cast.cluster)}>
-            View the transaction
-          </a>
-        </p>
-      ) : null}
+      </div>
+      <div className="p-5 sm:p-6">
+        {mainnet ? (
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-ink"
+              checked={accepted}
+              onChange={(event) => setAccepted(event.target.checked)}
+            />
+            <span>I understand this spends real SOL on mainnet and creates a real token.</span>
+          </label>
+        ) : (
+          <Button type="button" variant="outline" onClick={airdropSol}>
+            Request 1 devnet SOL
+          </Button>
+        )}
+        {airdrop ? <p className="mt-3 break-all text-sm text-muted-foreground">{airdrop}</p> : null}
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <Button
+            type="button"
+            size="lg"
+            disabled={blocked || phase.name === "working" || (mainnet && !accepted)}
+            onClick={launch}
+          >
+            {phase.name === "working" ? phase.label : "Build, simulate, and sign"}
+            {phase.name === "working" ? null : <ArrowUpRight />}
+          </Button>
+          <Link href={`/studio/${cast.id}`} className="text-sm underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            Edit the cast
+          </Link>
+        </div>
+        {phase.name === "working" ? (
+          <p role="status" className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="size-1.5 animate-pulse rounded-full bg-forge" />
+            {phase.label}
+          </p>
+        ) : null}
+        {phase.name === "error" ? (
+          <div role="alert" className="mt-5 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+            <p>{phase.message}</p>
+            {phase.missing?.length ? (
+              <p className="mt-1 font-mono text-xs">Missing: {phase.missing.join(", ")}</p>
+            ) : null}
+          </div>
+        ) : null}
+        {phase.name === "published" ? (
+          <p role="status" className="mt-5 rounded-lg border border-hairline bg-background p-4 text-sm">
+            Recorded after confirmation.{" "}
+            <a className="inline-flex items-center gap-1 underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href={explorerTx(phase.signature, cast.cluster)}>
+              View the transaction <ArrowUpRight className="size-3.5" />
+            </a>
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 }

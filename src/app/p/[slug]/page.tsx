@@ -15,13 +15,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const scores = project.utility === "arcade" ? await store.listScores(project.id) : [];
   return (
     <SiteFrame>
-      <div className="mx-auto w-full max-w-6xl px-5 py-8">
-        <PublicSite
-          project={project}
-          market={market.listing}
-          marketDetail={market.detail}
-          scores={scores}
-        />
+      <div className="page-grid py-8 lg:py-12">
+        <div className="overflow-hidden rounded-xl border border-hairline">
+          <PublicSite
+            project={project}
+            market={market.listing}
+            marketDetail={market.detail}
+            scores={scores}
+          />
+        </div>
       </div>
     </SiteFrame>
   );

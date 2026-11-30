@@ -8,13 +8,13 @@ export function CastCard({ cast }: { cast: Cast }) {
   return (
     <Link
       href={href}
-      className="group flex gap-4 rounded-2xl bg-card p-3 ring-1 ring-foreground/10 transition hover:ring-primary/50"
+      className="group flex gap-4 rounded-xl border border-hairline bg-card p-3 transition-colors hover:border-ink/40"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/api/mark/${cast.id}`}
-        alt=""
-        className="size-20 shrink-0 rounded-xl bg-background"
+        alt={`${cast.name} mark`}
+        className="size-20 shrink-0 rounded-lg border border-hairline bg-background"
       />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -24,7 +24,7 @@ export function CastCard({ cast }: { cast: Cast }) {
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
           {cast.tagline || cast.description || "No description yet."}
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="eyebrow mt-3 leading-snug">
           {clusterLabel(cast.cluster)} · {formatSupply(cast.supplyBaseUnits, cast.decimals)} ·{" "}
           {cast.mint ? shortAddress(cast.mint) : cast.status}
         </p>

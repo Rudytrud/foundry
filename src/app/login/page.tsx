@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/login-form";
+import { PageHeader } from "@/components/page-header";
 import { SiteFrame } from "@/components/site-frame";
 import { supabasePublicConfig } from "@/lib/integrations";
 
@@ -15,30 +16,32 @@ export default async function LoginPage({
   const config = supabasePublicConfig();
   return (
     <SiteFrame>
-      <h1 className="font-display text-4xl sm:text-5xl">Sign in</h1>
-      {params.error ? (
-        <p className="mt-4 max-w-xl text-sm text-destructive">
-          {params.error === "supabase"
-            ? "Supabase is not configured, so the email link could not be exchanged."
-            : params.error}
-        </p>
-      ) : null}
-      {config.configured && config.url && config.publishableKey ? (
-        <div className="mt-6">
-          <LoginForm url={config.url} publishableKey={config.publishableKey} />
-        </div>
-      ) : (
-        <div className="mt-6 max-w-xl rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
-          <p>Email sign-in needs Supabase. Foundry will not pretend a session exists.</p>
-          <p className="mt-2 font-mono text-xs">Missing: {config.missing.join(", ")}</p>
-          <p className="mt-3">
-            You can still draft in the studio. Those casts stay in the local file store.{" "}
-            <Link className="underline" href="/studio">
-              Open the studio
-            </Link>
+      <PageHeader eyebrow="[Account] Access" title="Sign" accent="in">
+        <p>Sign in to keep projects on your account and publish them to the directory.</p>
+      </PageHeader>
+      <div className="page-grid py-12 pb-20 lg:py-16">
+        {params.error ? (
+          <p role="alert" className="mb-6 max-w-xl text-sm text-destructive">
+            {params.error === "supabase"
+              ? "Supabase is not configured, so the email link could not be exchanged."
+              : params.error}
           </p>
-        </div>
-      )}
+        ) : null}
+        {config.configured && config.url && config.publishableKey ? (
+          <LoginForm url={config.url} publishableKey={config.publishableKey} />
+        ) : (
+          <div role="alert" className="max-w-xl rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+            <p>Email sign-in needs Supabase. Foundry will not pretend a session exists.</p>
+            <p className="mt-2 font-mono text-xs text-destructive">Missing: {config.missing.join(", ")}</p>
+            <p className="mt-3 text-muted-foreground">
+              You can still draft in the builder. Those projects stay in the local file store.{" "}
+              <Link className="text-foreground underline decoration-ink/30 underline-offset-4 hover:decoration-ink" href="/build">
+                Open the builder
+              </Link>
+            </p>
+          </div>
+        )}
+      </div>
     </SiteFrame>
   );
 }

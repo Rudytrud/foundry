@@ -106,8 +106,9 @@ export function CastEditor({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
-        <section className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-6">
-          <h2 className="font-display text-2xl">Ask a model</h2>
+        <section className="rounded-xl border border-hairline bg-card p-5 sm:p-6">
+          <p className="eyebrow">[01] Draft</p>
+          <h2 className="mt-3 font-display text-3xl leading-none">Ask a model</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             This calls a configured provider and fills the form. If no key is set, nothing is invented.
           </p>
@@ -125,7 +126,7 @@ export function CastEditor({
             {busy === "ai" ? "Asking the provider…" : "Draft with the model"}
           </Button>
           {aiNote ? (
-            <div className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+            <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
               <p>{aiNote.error}</p>
               {aiNote.missing?.length ? (
                 <p className="mt-1 font-mono text-xs">Missing: {aiNote.missing.join(", ")}</p>
@@ -134,7 +135,7 @@ export function CastEditor({
           ) : null}
         </section>
 
-        <section className="grid gap-4 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:p-6">
+        <section className="grid gap-4 rounded-xl border border-hairline bg-card p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" value={form.name} onChange={(value) => set("name", value)} maxLength={32} />
             <Field
@@ -180,7 +181,7 @@ export function CastEditor({
             <label className="grid gap-2 text-sm font-medium">
               Decimals
               <Input
-                className="h-10"
+                className="h-11"
                 type="number"
                 min={0}
                 max={9}
@@ -191,7 +192,7 @@ export function CastEditor({
             <label className="grid gap-2 text-sm font-medium">
               Cluster
               <select
-                className="h-10 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground"
+                className="h-11 rounded-[10px] border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink"
                 value={form.cluster}
                 onChange={(event) =>
                   set("cluster", event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")
@@ -217,14 +218,14 @@ export function CastEditor({
         </section>
       </div>
       <aside className="lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+        <div className="rounded-xl border border-hairline bg-card p-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             alt=""
-            className="aspect-square w-full rounded-xl"
+            className="aspect-square w-full rounded-lg border border-hairline"
             src={`data:image/svg+xml;utf8,${encodeURIComponent(preview)}`}
           />
-          <p className="mt-3 font-display text-2xl">{form.name || "Untitled cast"}</p>
+          <p className="mt-4 font-display text-3xl leading-none">{form.name || "Untitled cast"}</p>
           <p className="text-sm text-muted-foreground">${form.ticker || "TICKER"}</p>
           <p className="mt-2 text-sm">{form.tagline || "The mark is drawn in SVG from the ticker."}</p>
         </div>
@@ -252,7 +253,7 @@ function Field({
       {label}
       <Input
         id={id}
-        className="h-10"
+        className="h-11"
         value={value}
         maxLength={maxLength}
         inputMode={inputMode}

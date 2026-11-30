@@ -24,13 +24,14 @@ export function AnalyticsPanel({
   ];
   return (
     <div>
-      <h2 className="text-3xl tracking-tight">Token analytics</h2>
-      <p className="mt-2 max-w-xl text-sm text-[#73736F]">{detail}</p>
-      <dl className="mt-6 grid gap-px bg-[#DCDAD4] sm:grid-cols-4">
+      <p className="font-mono text-[0.6875rem] tracking-[0.14em] uppercase opacity-70">[Utility] DexScreener</p>
+      <h2 className="mt-3 font-display text-4xl leading-none">Token analytics</h2>
+      <p className="mt-2 max-w-xl text-sm opacity-70">{detail}</p>
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-current/15 bg-current/15 sm:grid-cols-4">
         {rows.map(([label, value]) => (
-          <div key={label} className="bg-[#F5F4F0] p-4">
-            <dt className="text-xs text-[#73736F]">{label}</dt>
-            <dd className="mt-2 text-lg">{value}</dd>
+          <div key={label} className="p-4" style={{ background: "var(--pb)" }}>
+            <dt className="font-mono text-[0.6875rem] tracking-[0.14em] uppercase opacity-70">{label}</dt>
+            <dd className="mt-3 font-display text-3xl leading-none">{value}</dd>
           </div>
         ))}
       </dl>
@@ -38,13 +39,13 @@ export function AnalyticsPanel({
         <iframe
           title="DexScreener chart"
           src={`https://dexscreener.com/solana/${market.pairAddress}?embed=1&theme=light`}
-          className="mt-6 h-[420px] w-full border border-[#DCDAD4]"
+          className="mt-6 h-[420px] w-full rounded-lg border border-current/15"
         />
       ) : (
-        <p className="mt-6 text-sm text-[#73736F]">No chart is embedded because no pair address was returned.</p>
+        <p className="mt-6 text-sm opacity-70">No chart is embedded because no pair address was returned.</p>
       )}
       {project.launch.mint ? (
-        <a className="mt-4 inline-block text-sm underline" href={explorerAccount(project.launch.mint, project.cluster)}>
+        <a className="mt-4 inline-block text-sm underline underline-offset-4" href={explorerAccount(project.launch.mint, project.cluster)}>
           View the mint
         </a>
       ) : null}

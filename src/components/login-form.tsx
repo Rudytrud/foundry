@@ -43,7 +43,7 @@ export function LoginForm({ url, publishableKey }: { url: string; publishableKey
 
   return (
     <form
-      className="grid max-w-md gap-4"
+      className="grid max-w-md gap-5 rounded-xl border border-hairline bg-card p-6"
       onSubmit={(event) => {
         event.preventDefault();
         void submit("in");
@@ -56,7 +56,7 @@ export function LoginForm({ url, publishableKey }: { url: string; publishableKey
           type="email"
           required
           autoComplete="email"
-          className="mt-2 h-10"
+          className="mt-2"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
@@ -69,18 +69,18 @@ export function LoginForm({ url, publishableKey }: { url: string; publishableKey
           required
           minLength={8}
           autoComplete="current-password"
-          className="mt-2 h-10"
+          className="mt-2"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
       </div>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy}>
           Sign in
         </Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={() => void submit("up")}>
+        <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => void submit("up")}>
           Create account
         </Button>
       </div>

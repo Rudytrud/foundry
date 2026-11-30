@@ -33,12 +33,12 @@ export function WalletButton() {
       <button
         type="button"
         onClick={() => void connect()}
-        className="h-9 px-3 text-sm text-[#171717] hover:text-[#FF5A1F]"
+        className="h-10 rounded-full border border-ink/25 px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
       >
         {address ? shortAddress(address) : "Connect wallet"}
       </button>
       {message ? (
-        <p className="absolute right-0 z-10 mt-1 w-64 border border-[#DCDAD4] bg-[#F5F4F0] p-3 text-xs text-[#73736F]">
+        <p role="status" className="absolute right-0 z-10 mt-2 w-64 rounded-[10px] border border-hairline bg-card p-3 text-xs text-muted-foreground">
           {message}
         </p>
       ) : null}

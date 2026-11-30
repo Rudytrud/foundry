@@ -38,11 +38,14 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
   if (cast.status === "published" && cast.mint) {
     return (
       <SiteFrame>
-        <h1 className="font-display text-4xl">{cast.name}</h1>
-        <p className="mt-3 text-muted-foreground">This cast is already confirmed.</p>
-        <Link href={`/t/${cast.mint}`} className="mt-4 inline-block underline">
-          Open the token
-        </Link>
+        <div className="page-grid py-20 lg:py-28">
+          <p className="eyebrow">[Cast] Confirmed</p>
+          <h1 className="display-section mt-5">{cast.name}</h1>
+          <p className="mt-5 text-muted-foreground">This cast is already confirmed.</p>
+          <Link href={`/t/${cast.mint}`} className="mt-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-sm font-medium text-stone hover:bg-[#2a2a26]">
+            Open the token
+          </Link>
+        </div>
       </SiteFrame>
     );
   }
@@ -65,30 +68,33 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
 
   return (
     <SiteFrame>
-      <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div>
+      <div className="page-grid grid gap-10 py-14 lg:grid-cols-12 lg:py-20">
+        <div className="lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/mark/${cast.id}`} alt="" className="aspect-square w-full rounded-2xl" />
-          <h1 className="mt-4 font-display text-4xl">{cast.name}</h1>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="secondary">${cast.ticker}</Badge>
+          <img src={`/api/mark/${cast.id}`} alt={`${cast.name} mark`} className="aspect-square w-full rounded-xl border border-hairline" />
+          <p className="eyebrow mt-6">[Cast] Draft</p>
+          <h1 className="mt-3 font-display text-5xl leading-none">{cast.name}</h1>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Badge>${cast.ticker}</Badge>
             <Badge variant="outline">{clusterLabel(cast.cluster)}</Badge>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">{cast.tagline}</p>
-          <p className="mt-3 text-sm">{cast.description}</p>
-          <p className="mt-3 font-mono text-xs text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">{cast.tagline}</p>
+          <p className="mt-3 text-sm leading-relaxed">{cast.description}</p>
+          <p className="mt-4 font-mono text-xs text-muted-foreground">
             {formatSupply(cast.supplyBaseUnits, cast.decimals)} · {cast.decimals} decimals
           </p>
           {cast.error ? <p className="mt-3 text-sm text-destructive">Last attempt: {cast.error}</p> : null}
         </div>
-        <LaunchPanel
-          cast={cast}
-          rpcUrl={rpc.browserUrl}
-          rpcNote={rpcNote}
-          metadataUri={uri}
-          siteWarning={site.warning}
-          blockers={blockers}
-        />
+        <div className="lg:col-span-8">
+          <LaunchPanel
+            cast={cast}
+            rpcUrl={rpc.browserUrl}
+            rpcNote={rpcNote}
+            metadataUri={uri}
+            siteWarning={site.warning}
+            blockers={blockers}
+          />
+        </div>
       </div>
     </SiteFrame>
   );

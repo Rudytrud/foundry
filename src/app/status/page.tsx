@@ -1,5 +1,7 @@
 import { GET } from "@/app/api/health/route";
+import { PageHeader } from "@/components/page-header";
 import { SiteFrame } from "@/components/site-frame";
+import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Status" };
@@ -25,15 +27,17 @@ export default async function StatusPage() {
 
   return (
     <SiteFrame>
-      <h1 className="font-display text-4xl sm:text-5xl">Status</h1>
-      <p className="mt-2 max-w-2xl text-muted-foreground">
-        A missing credential is shown as a blocker. Foundry does not fill in a successful AI draft, a confirmed mint, or a Supabase write.
-      </p>
-      {error ? <p className="mt-4 text-sm text-destructive">{error}</p> : null}
-      {health ? (
-        <div className="mt-8 grid gap-3 md:grid-cols-2">
-          <Card
-            title="Model"
+      <PageHeader eyebrow="[Status] Systems" title="System" accent="status">
+        <p>
+          A missing credential is shown as a blocker. Foundry does not fill in a successful AI draft, a confirmed mint, or a Supabase write.
+        </p>
+      </PageHeader>
+      <div className="page-grid py-12 lg:py-16">
+        {error ? <p role="alert" className="mb-6 text-sm text-destructive">{error}</p> : null}
+        {health ? (
+          <div className="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2">
+            <Card
+              title="Model"
             state={health.ai.configured ? "configured" : "blocked"}
             detail={
               health.ai.configured
@@ -41,8 +45,8 @@ export default async function StatusPage() {
                 : `Missing ${health.ai.missing.join(", ")}`
             }
           />
-          <Card
-            title="Supabase"
+            <Card
+              title="Supabase"
             state={health.supabase.configured ? "configured" : "blocked"}
             detail={
               health.supabase.configured
@@ -52,23 +56,23 @@ export default async function StatusPage() {
                 : `Missing ${health.supabase.missing.join(", ")}`
             }
           />
-          <Card
-            title="Persistence"
+            <Card
+              title="Persistence"
             state={health.persistence.state === "ok" ? "live" : "blocked"}
             detail={`${health.persistence.mode ?? "none"} · ${health.persistence.detail}`}
           />
-          <Card
-            title="Site URL"
+            <Card
+              title="Site URL"
             state={health.site.configured ? "configured" : "blocked"}
             detail={health.site.warning || `Source: ${health.site.source}`}
           />
-          <Card
-            title="Devnet RPC"
+            <Card
+              title="Devnet RPC"
             state={health.devnet.probe.state === "ok" ? "live" : health.devnet.probe.state}
             detail={`${health.devnet.usingPublicDefault ? "Public default. " : ""}${health.devnet.host ?? "no host"} · ${health.devnet.probe.detail}`}
           />
-          <Card
-            title="Mainnet RPC"
+            <Card
+              title="Mainnet RPC"
             state={health.mainnet.probe.state === "ok" ? "live" : "blocked"}
             detail={
               health.mainnet.host
@@ -76,20 +80,22 @@ export default async function StatusPage() {
                 : `Missing ${[...health.mainnet.missingForBrowser, ...health.mainnet.missingForServer].join(", ")}`
             }
           />
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </SiteFrame>
   );
 }
 
 function Card({ title, state, detail }: { title: string; state: string; detail: string }) {
+  const good = state === "configured" || state === "live";
   return (
-    <article className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+    <article className="bg-background p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl">{title}</h2>
-        <span className="font-mono text-xs tracking-wide text-primary uppercase">{state}</span>
+        <h2 className="font-display text-3xl leading-none">{title}</h2>
+        <Badge variant={good ? "default" : state === "blocked" ? "destructive" : "outline"}>{state}</Badge>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{detail}</p>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </article>
   );
 }

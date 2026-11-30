@@ -2,9 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { LaunchPanel } from "@/components/launch-panel";
+import { PageHeader } from "@/components/page-header";
 import { PublicSite } from "@/components/public-site";
-import { agentLabel, type Project } from "@/lib/projects/model";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { AGENT_ORDER, agentLabel, type AgentStatus, type Project } from "@/lib/projects/model";
 import { baseUnitsToHuman } from "@/lib/validate";
 import type { Cast, Cluster } from "@/lib/types";
 
@@ -51,7 +57,7 @@ export function Workspace({
   const [bio, setBio] = useState(initial?.content?.bio || "");
   const [introPost, setIntroPost] = useState(initial?.content?.introPost || "");
   const [announcement, setAnnouncement] = useState(initial?.content?.announcement || "");
-  const [panel, setPanel] = useState<"configure" | "preview" | "activity">("configure");
+  const [panel, setPanel] = useState<"configure" | "preview">("configure");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -143,133 +149,222 @@ export function Workspace({
   }
 
   const cast = project ? toCast(project) : null;
+  const stepByAgent = new Map((project?.steps ?? []).map((step) => [step.agent, step]));
+  const completed = AGENT_ORDER.filter((agent) => stepByAgent.get(agent)?.status === "completed").length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-8">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-4xl">Project</h1>
-          <p className="mt-1 text-sm text-[#73736F]">
-            {persistence === "local"
-              ? "Saved in the local file store, not Supabase."
-              : "Saved to your Supabase account."}
+    <>
+      <PageHeader
+        eyebrow="[Build] Project workspace"
+        title={project?.brand?.name || "New"}
+        accent={project?.brand?.name ? undefined : "project"}
+        aside={
+          <p className="eyebrow max-w-[16rem] leading-relaxed lg:text-right">
+            {persistence === "local" ? "Local file store · not Supabase" : "Saved to your Supabase account"}
           </p>
-        </div>
-        <div className="flex gap-2 text-sm lg:hidden">
-          {(["configure", "preview", "activity"] as const).map((item) => (
-            <button key={item} type="button" onClick={() => setPanel(item)} className={`border px-3 py-1.5 ${panel === item ? "border-[#171717]" : "border-[#DCDAD4] text-[#73736F]"}`}>
+        }
+      >
+        <p>
+          Six agents run in order and write structured state you can edit. {completed} of {AGENT_ORDER.length} complete.
+        </p>
+      </PageHeader>
+
+      <div className="page-grid pt-10 pb-28">
+        {notice ? (
+          <p role="status" className="mb-8 rounded-xl border border-hairline bg-card px-4 py-3 text-sm">
+            {notice}
+          </p>
+        ) : null}
+
+        {/* Agent pipeline */}
+        <ol aria-label="Agent pipeline" className="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-6">
+          {AGENT_ORDER.map((agent, index) => {
+            const step = stepByAgent.get(agent);
+            const status = step?.status ?? "pending";
+            const text = step?.error || step?.detail;
+            return (
+              <li key={agent} className="flex flex-col gap-3 bg-background p-4 lg:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs tracking-[0.1em] text-muted-foreground">[0{index + 1}]</span>
+                  <StatusChip status={status} />
+                </div>
+                <p className="font-display text-2xl leading-none">{agentLabel(agent)}</p>
+                {text ? (
+                  <p className={`text-xs leading-relaxed ${status === "failed" || status === "blocked" ? "text-destructive" : "text-muted-foreground"}`}>
+                    {text}
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Waiting to run.</p>
+                )}
+                {project && step && status !== "pending" ? (
+                  <button
+                    type="button"
+                    onClick={() => void regenerate(agent)}
+                    disabled={busy !== null}
+                    className="mt-auto self-start text-xs underline decoration-ink/30 underline-offset-4 hover:decoration-ink disabled:opacity-50"
+                  >
+                    {busy === agent ? "Regenerating…" : "Regenerate"}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+        {project?.brand?.artworkNote ? (
+          <p className="mt-3 text-xs text-muted-foreground">{project.brand.artworkNote}</p>
+        ) : null}
+
+        <div className="mt-6 flex gap-2 lg:hidden" role="tablist" aria-label="Workspace panels">
+          {(["configure", "preview"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={panel === item}
+              onClick={() => setPanel(item)}
+              className={`h-9 flex-1 rounded-full border text-sm capitalize transition-colors ${panel === item ? "border-ink bg-ink text-stone" : "border-ink/25 text-muted-foreground"}`}
+            >
               {item}
             </button>
           ))}
         </div>
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <section aria-label="Configure" className={`${panel === "configure" ? "block" : "hidden"} space-y-8 lg:block`}>
+            <Group title="Brief">
+              <Field label="Description" value={prompt} onChange={setPrompt} area />
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Name" value={preferredName} onChange={setPreferredName} />
+                <Field label="Ticker" value={preferredTicker} onChange={(value) => setPreferredTicker(value.toUpperCase())} />
+              </div>
+              <label className="grid gap-2 text-sm font-medium">
+                Utility
+                <select value={utility} onChange={(event) => setUtility(event.target.value as ProjectUtility)} className={selectClass}>
+                  {utilities.map(([id, label]) => (
+                    <option key={id} value={id}>{label}</option>
+                  ))}
+                </select>
+              </label>
+              <Field label="Visual notes" value={visualNotes} onChange={setVisualNotes} />
+            </Group>
+            <Group title="Links">
+              <Field label="Website" value={website} onChange={setWebsite} />
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="X" value={twitter} onChange={setTwitter} />
+                <Field label="Telegram" value={telegram} onChange={setTelegram} />
+              </div>
+            </Group>
+            <Group title="Token">
+              <Field label="Supply" value={supplyHuman} onChange={setSupplyHuman} />
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid gap-2 text-sm font-medium">
+                  Decimals
+                  <Input type="number" min={0} max={9} value={decimals} onChange={(event) => setDecimals(Number(event.target.value))} />
+                </label>
+                <label className="grid gap-2 text-sm font-medium">
+                  Cluster
+                  <select value={cluster} onChange={(event) => setCluster(event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")} className={selectClass}>
+                    <option value="devnet">Devnet</option>
+                    <option value="mainnet-beta">Mainnet</option>
+                  </select>
+                </label>
+              </div>
+            </Group>
+            <Group title="Launch copy">
+              <Field label="X bio" value={bio} onChange={setBio} />
+              <Field label="Introduction post" value={introPost} onChange={setIntroPost} area />
+              <Field label="Announcement" value={announcement} onChange={setAnnouncement} area />
+            </Group>
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+              <Button type="button" size="lg" className="flex-1" onClick={() => void run()} disabled={busy !== null}>
+                {busy === "Running agents" ? "Running the next agent…" : "Run agents"}
+                <ArrowUpRight />
+              </Button>
+              <Button type="button" size="lg" variant="outline" onClick={() => void save()} disabled={busy !== null}>
+                Save
+              </Button>
+            </div>
+          </section>
+
+          <section aria-label="Preview" className={`${panel === "preview" ? "block" : "hidden"} min-w-0 lg:block`}>
+            {project ? (
+              <div className="overflow-hidden rounded-xl border border-hairline">
+                <PublicSite project={project} market={null} marketDetail="Market data is loaded on the public URL." scores={[]} preview />
+              </div>
+            ) : (
+              <div className="grid min-h-64 place-items-center rounded-xl border border-dashed border-ink/25 p-8 text-center">
+                <p className="max-w-xs text-sm text-muted-foreground">
+                  Describe the project, then run the agents. Save the project to open the preview.
+                </p>
+              </div>
+            )}
+            {project?.brand ? (
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-hairline pb-4 text-sm">
+                <span className="eyebrow">Assets</span>
+                {(["logo", "profile", "x", "dex", "metadata"] as const).map((kind) => (
+                  <a key={kind} href={`/api/projects/${project.id}/assets/${kind}`} className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                    {kind}
+                  </a>
+                ))}
+              </div>
+            ) : null}
+            {project ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button type="button" onClick={() => void publish("published")} disabled={busy !== null}>
+                  Publish
+                </Button>
+                <Button type="button" variant="outline" onClick={() => void publish("draft")} disabled={busy !== null}>
+                  Unpublish
+                </Button>
+              </div>
+            ) : null}
+            {project && cast && launch ? (
+              <div className="mt-10">
+                <LaunchPanel
+                  cast={cast}
+                  publishPath={`/api/projects/${project.id}/confirm`}
+                  rpcUrl={launch.rpcUrl}
+                  rpcNote={launch.rpcNote}
+                  metadataUri={launch.metadataUri}
+                  siteWarning={launch.siteWarning}
+                  blockers={launch.blockers}
+                />
+              </div>
+            ) : null}
+          </section>
+        </div>
       </div>
-      {notice ? <p className="mb-4 border border-[#DCDAD4] bg-white px-3 py-2 text-sm">{notice}</p> : null}
-      <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)_260px]">
-        <section className={`${panel === "configure" ? "block" : "hidden"} space-y-3 lg:block`}>
-          <Field label="Description" value={prompt} onChange={setPrompt} area />
-          <Field label="Name" value={preferredName} onChange={setPreferredName} />
-          <Field label="Ticker" value={preferredTicker} onChange={(value) => setPreferredTicker(value.toUpperCase())} />
-          <label className="block text-sm">
-            Utility
-            <select value={utility} onChange={(event) => setUtility(event.target.value as ProjectUtility)} className="mt-1 w-full border border-[#DCDAD4] bg-white px-2 py-2">
-              {utilities.map(([id, label]) => (
-                <option key={id} value={id}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <Field label="Visual notes" value={visualNotes} onChange={setVisualNotes} />
-          <Field label="Website" value={website} onChange={setWebsite} />
-          <Field label="X" value={twitter} onChange={setTwitter} />
-          <Field label="Telegram" value={telegram} onChange={setTelegram} />
-          <Field label="Supply" value={supplyHuman} onChange={setSupplyHuman} />
-          <label className="block text-sm">
-            Decimals
-            <input type="number" min={0} max={9} value={decimals} onChange={(event) => setDecimals(Number(event.target.value))} className="mt-1 w-full border border-[#DCDAD4] bg-white px-2 py-2" />
-          </label>
-          <label className="block text-sm">
-            Cluster
-            <select value={cluster} onChange={(event) => setCluster(event.target.value === "mainnet-beta" ? "mainnet-beta" : "devnet")} className="mt-1 w-full border border-[#DCDAD4] bg-white px-2 py-2">
-              <option value="devnet">Devnet</option>
-              <option value="mainnet-beta">Mainnet</option>
-            </select>
-          </label>
-          <Field label="X bio" value={bio} onChange={setBio} />
-          <Field label="Introduction post" value={introPost} onChange={setIntroPost} area />
-          <Field label="Announcement" value={announcement} onChange={setAnnouncement} area />
-          <button type="button" onClick={() => void run()} disabled={busy !== null} className="w-full bg-[#FF5A1F] px-3 py-2 text-sm disabled:opacity-50">
-            {busy === "Running agents" ? "Running the next agent…" : "Run agents"}
-          </button>
-          <button type="button" onClick={() => void save()} className="w-full border border-[#171717] px-3 py-2 text-sm">
-            Save
-          </button>
-        </section>
-        <section className={`${panel === "preview" ? "block" : "hidden"} min-w-0 lg:block`}>
-          {project ? (
-            <PublicSite project={project} market={null} marketDetail="Market data is loaded on the public URL." scores={[]} preview />
-          ) : (
-            <p className="text-sm text-[#73736F]">Save the project to open the preview.</p>
-          )}
-          {project?.brand ? (
-            <div className="mt-4 flex flex-wrap gap-3 text-sm">
-              {(["logo", "profile", "x", "dex", "metadata"] as const).map((kind) => (
-                <a key={kind} href={`/api/projects/${project.id}/assets/${kind}`} className="underline">
-                  {kind}
-                </a>
-              ))}
-            </div>
-          ) : null}
-          {project ? (
-            <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => void publish("published")} className="bg-[#171717] px-3 py-2 text-sm text-[#F5F4F0]">
-                Publish
-              </button>
-              <button type="button" onClick={() => void publish("draft")} className="border border-[#171717] px-3 py-2 text-sm">
-                Unpublish
-              </button>
-            </div>
-          ) : null}
-          {project && cast && launch ? (
-            <div className="mt-6">
-              <LaunchPanel
-                cast={cast}
-                publishPath={`/api/projects/${project.id}/confirm`}
-                rpcUrl={launch.rpcUrl}
-                rpcNote={launch.rpcNote}
-                metadataUri={launch.metadataUri}
-                siteWarning={launch.siteWarning}
-                blockers={launch.blockers}
-              />
-            </div>
-          ) : null}
-        </section>
-        <aside className={`${panel === "activity" ? "block" : "hidden"} lg:block`}>
-          <h2 className="text-sm text-[#73736F]">Agent activity</h2>
-          <ol className="mt-3 space-y-3">
-            {(project?.steps ?? []).map((step) => (
-              <li key={step.agent} className="border border-[#DCDAD4] bg-white p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm">{agentLabel(step.agent)}</p>
-                  <span className="text-xs text-[#73736F]">{step.status}</span>
-                </div>
-                {step.detail ? <p className="mt-2 text-xs text-[#73736F]">{step.detail}</p> : null}
-                {project && step.status !== "pending" ? (
-                  <button type="button" onClick={() => void regenerate(step.agent)} className="mt-2 text-xs underline">
-                    Regenerate
-                  </button>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-          {project?.brand ? (
-            <p className="mt-4 text-xs text-[#73736F]">{project.brand.artworkNote}</p>
-          ) : null}
-        </aside>
-      </div>
-    </div>
+    </>
   );
 }
 
 type ProjectUtility = "analytics" | "meme" | "arcade";
+
+const selectClass =
+  "h-11 w-full rounded-[10px] border border-input bg-card px-3 text-sm outline-none focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink md:text-sm";
+
+function StatusChip({ status }: { status: AgentStatus }) {
+  if (status === "running") {
+    return (
+      <Badge variant="outline">
+        <span className="size-1.5 animate-pulse rounded-full bg-forge" />
+        running
+      </Badge>
+    );
+  }
+  if (status === "completed") return <Badge>done</Badge>;
+  if (status === "failed" || status === "blocked") return <Badge variant="destructive">{status}</Badge>;
+  return <Badge variant="ghost">pending</Badge>;
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="grid min-w-0 gap-4 border-t border-hairline pt-4">
+      <legend className="eyebrow float-left mb-4 w-full">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
 
 function Field({
   label,
@@ -282,14 +377,13 @@ function Field({
   onChange: (value: string) => void;
   area?: boolean;
 }) {
-  const className = "mt-1 w-full border border-[#DCDAD4] bg-white px-2 py-2 text-sm";
   return (
-    <label className="block text-sm">
+    <label className="grid gap-2 text-sm font-medium">
       {label}
       {area ? (
-        <textarea value={value} onChange={(event) => onChange(event.target.value)} className={`${className} min-h-20`} />
+        <Textarea value={value} onChange={(event) => onChange(event.target.value)} className="min-h-24" />
       ) : (
-        <input value={value} onChange={(event) => onChange(event.target.value)} className={className} />
+        <Input value={value} onChange={(event) => onChange(event.target.value)} />
       )}
     </label>
   );

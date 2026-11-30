@@ -1,6 +1,7 @@
 "use client";
 
 import { SiteFrame } from "@/components/site-frame";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 
 export default function ErrorPage({
@@ -12,11 +13,14 @@ export default function ErrorPage({
 }) {
   return (
     <SiteFrame>
-      <h1 className="font-display text-4xl">The page failed.</h1>
-      <p className="mt-3 max-w-xl text-sm text-muted-foreground">{error.message}</p>
-      <Button type="button" className="mt-4" onClick={reset}>
-        Try again
-      </Button>
+      <PageHeader eyebrow="[500] Error" title="The page" accent="failed.">
+        <p role="alert">{error.message}</p>
+      </PageHeader>
+      <div className="page-grid py-12 lg:py-16">
+        <Button type="button" size="lg" onClick={reset}>
+          Try again
+        </Button>
+      </div>
     </SiteFrame>
   );
 }
