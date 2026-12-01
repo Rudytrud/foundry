@@ -23,7 +23,7 @@ export type MediaSlot = {
     /** CSS object-position for the cover crop */
     position?: string;
   };
-  video?: { src: string; poster: string } | null;
+  video?: { src: string; srcMobile: string; poster: string } | null;
 };
 
 const still = (name: string, position?: string): MediaSlot["image"] => ({
@@ -35,8 +35,8 @@ const still = (name: string, position?: string): MediaSlot["image"] => ({
   position,
 });
 
-/** 8s seamless H.264 loops rendered from the stills (see notes); poster = the matching still. */
-const loop = (name: string, poster: string) => ({ src: `/media/loops/${name}.mp4`, poster: `/media/${poster}.webp` });
+/** 8s seamless (1440w desktop + 720w -m mobile) H.264 loops rendered from the stills (see notes); poster = the matching still. */
+const loop = (name: string, poster: string) => ({ src: `/media/loops/${name}.mp4`, srcMobile: `/media/loops/${name}-m.mp4`, poster: `/media/${poster}.webp` });
 
 export const MEDIA: Record<MediaSlotName, MediaSlot> = {
   hero: { image: still("hero-pour", "72% 50%"), video: loop("hero", "hero-pour") },

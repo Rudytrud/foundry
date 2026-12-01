@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { MEDIA, type MediaSlotName } from "@/lib/media";
 
-/** True when a looping video is acceptable for this visitor. */
-function canPlayVideo(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  if (!window.matchMedia("(min-width: 768px)").matches) return false;
+/** Visitors who must keep the still: reduced motion or Save-Data / 2g. (No width gate: phones get the small encode.) */
+function motionBlocked(): boolean {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (c?.saveData || c?.effectiveType === "slow-2g" || c?.effectiveType === "2g") return false;
-  return true;
+  return !!(c?.saveData || c?.effectiveType === "slow-2g" || c?.effectiveType === "2g");
 }
 
 /**
- * One cinematic slot from src/lib/media.ts: the still (avif/webp) is always rendered; if the slot has a
- * video and the visitor allows motion, a muted looping video fades in over it on its first frame.
+ * One cinematic slot from src/lib/media.ts: the still (avif/webp) is always rendered as the base; if the slot
+ * has a video, a muted looping autoplay video (server-rendered, poster = still) is layered above it. Reduced-motion
+ * / Save-Data visitors keep the still.
  * `fit="cover"` fills the parent (absolute, object-cover). `fit="natural"` keeps the image's own
  * aspect ratio and width (parent crops/positions it via className/style).
  */
@@ -35,43 +33,65 @@ export function CinematicMedia({
   style?: React.CSSProperties;
 }) {
   const { image, video } = MEDIA[slot];
-  const [allow, setAllow] = useState(false);
-  const [ready, setReady] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
-  const anchor = useRef<HTMLSpanElement>(null);
-
-  // Only attach the video once the slot is near the viewport (and motion/size/data rules allow it).
-  useEffect(() => {
-    if (!video || !canPlayVideo()) return;
-    const el = anchor.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setAllow(true);
-    const io = new IntersectionObserver(
-      (e) => {
-        if (e.some((x) => x.isIntersecting)) {
-          setAllow(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [video]);
-
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (el.readyState >= 2) setReady(true);
-    el.play().catch(() => undefined);
-  }, [allow]);
+    if (!el || !video) return;
 
+    if (motionBlocked()) {
+      // keep the still: drop the video (its poster is the same still)
+      el.pause();
+      el.removeAttribute("autoplay");
+      el.querySelectorAll("source").forEach((x) => x.remove());
+      el.removeAttribute("src");
+      el.load();
+      return;
+    }
+
+    // <source media> is not honoured by every browser, so make sure phones end up on the small encode
+    const want = window.matchMedia("(max-width: 767px)").matches ? video.srcMobile : video.src;
+    if (!(el.currentSrc || "").endsWith(want)) {
+      el.querySelectorAll("source").forEach((x) => x.remove());
+      el.src = want;
+      el.load();
+    }
+    el.muted = true;
+
+    const play = () => {
+      if (el.paused && document.visibilityState !== "hidden") el.play().catch(() => undefined);
+    };
+    const onVis = () => document.visibilityState === "visible" && play();
+    const onPause = () => window.setTimeout(play, 300);
+
+    play();
+    el.addEventListener("canplay", play);
+    el.addEventListener("loadeddata", play);
+    el.addEventListener("pause", onPause);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pointerdown", play, { once: true, passive: true });
+    window.addEventListener("touchstart", play, { once: true, passive: true });
+
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && play(), { rootMargin: "200px" });
+      io.observe(el);
+    }
+    return () => {
+      el.removeEventListener("canplay", play);
+      el.removeEventListener("loadeddata", play);
+      el.removeEventListener("pause", onPause);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointerdown", play);
+      window.removeEventListener("touchstart", play);
+      io?.disconnect();
+    };
+  }, [video]);
   const cover = fit === "cover";
   const sizing = cover ? "absolute inset-0 size-full object-cover" : "w-full max-w-none";
   const pos = cover && image.position ? { objectPosition: image.position } : undefined;
 
   return (
     <>
-      <span ref={anchor} aria-hidden className="pointer-events-none absolute inset-0 -z-10" />
       <picture>
         {image.avif && <source type="image/avif" srcSet={image.avif} media="(min-width: 900px)" />}
         <source
@@ -91,22 +111,24 @@ export function CinematicMedia({
           style={{ ...pos, ...style }}
         />
       </picture>
-      {video && allow && (
+      {video && (
         <video
           ref={ref}
-          src={video.src}
           poster={video.poster}
           muted
           loop
           autoPlay
           playsInline
+          webkit-playsinline=""
           preload="auto"
           aria-hidden
           tabIndex={-1}
-          onLoadedData={() => setReady(true)}
-          className={`${sizing} pointer-events-none transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"} ${className}`}
+          className={`${sizing} pointer-events-none motion-reduce:hidden ${className}`}
           style={{ ...pos, ...style }}
-          />
+        >
+          <source src={video.srcMobile} type="video/mp4" media="(max-width: 767px)" />
+          <source src={video.src} type="video/mp4" />
+        </video>
       )}
     </>
   );
