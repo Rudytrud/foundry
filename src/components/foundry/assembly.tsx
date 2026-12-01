@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BarChart3, Gamepad2, Layers, type LucideIcon } from "lucide-react";
-import { Art } from "@/components/foundry/art";
+import { CinematicMedia } from "@/components/foundry/cinematic-media";
 import { ArcadePhone, ArcadeSite, LedgerPhone, LedgerSite, PondPhone, PondSite } from "@/components/foundry/demo-projects";
 import { Browser, Phone } from "@/components/scaled";
 import { UTILITIES, type UtilityKind } from "@/lib/projects/model";
@@ -66,7 +66,7 @@ export function Assembly() {
       <div id="asm-panel" role="tabpanel" aria-labelledby={`asm-tab-${e.id}`} className="relative pt-12 sm:pt-20 lg:pt-20">
         <div className="relative [container-type:inline-size]" style={{ aspectRatio: `1672 / ${CROP_H}` }}>
           <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_92%,transparent),linear-gradient(to_bottom,transparent,#000_10%,#000_90%,transparent)] [mask-composite:intersect]">
-            <Art name="assembly-platform" alt="" className="absolute left-0 w-full max-w-none" style={{ top: `-${(CROP_TOP / CROP_H) * 100}%` }} />
+            <CinematicMedia slot="assembly" fit="natural" className="absolute left-0" style={{ top: `-${(CROP_TOP / CROP_H) * 100}%` }} />
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div

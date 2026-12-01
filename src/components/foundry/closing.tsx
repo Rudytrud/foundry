@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Art } from "@/components/foundry/art";
+import { CinematicMedia } from "@/components/foundry/cinematic-media";
 
 /** Closing: closing-ingot.png left, copy and the orange CTA right. */
 export function Closing() {
   return (
     <section data-tone="charcoal" className="tone-charcoal relative isolate overflow-hidden border-t border-ash/10 bg-carbon">
       <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full max-lg:h-[22rem] max-lg:bottom-auto lg:w-[62%]">
-        <Art name="closing-ingot" className="size-full object-cover object-[30%_60%]" />
+        <CinematicMedia slot="closing" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_55%,#111210_100%)] max-lg:bg-[linear-gradient(180deg,transparent_50%,#111210_100%)]" />
         <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-carbon to-transparent" />
       </div>

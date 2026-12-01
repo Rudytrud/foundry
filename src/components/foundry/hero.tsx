@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import { Art } from "@/components/foundry/art";
+import { CinematicMedia } from "@/components/foundry/cinematic-media";
 
 /** A handful of CSS embers rising off the pour. Decorative, off for reduced motion. */
 const SPARKS = [
@@ -21,11 +21,7 @@ export function Hero() {
     <section data-tone="charcoal" className="tone-charcoal relative isolate overflow-hidden bg-carbon">
       {/* art: full-bleed, pour sits right of the copy column */}
       <div aria-hidden className="absolute inset-0 -z-10">
-        <Art
-          name="hero-pour"
-          priority
-          className="absolute inset-0 size-full object-cover object-[72%_50%] max-lg:object-[78%_50%]"
-        />
+        <CinematicMedia slot="hero" priority className="max-lg:!object-[78%_50%]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#111210_0%,rgb(17_18_16/0.82)_26%,rgb(17_18_16/0.25)_52%,transparent_70%)] max-lg:bg-[linear-gradient(180deg,rgb(17_18_16/0.9)_0%,rgb(17_18_16/0.65)_45%,rgb(17_18_16/0.25)_100%)]" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-carbon/80 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-carbon to-transparent" />

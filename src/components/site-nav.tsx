@@ -75,7 +75,7 @@ export function SiteNav() {
           <Wordmark tone={dark ? "molten" : "charcoal"} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-9 whitespace-nowrap lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -100,7 +100,7 @@ export function SiteNav() {
           </Link>
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-md border border-current/30 md:hidden"
+            className="grid size-10 place-items-center rounded-md border border-current/30 lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -112,7 +112,7 @@ export function SiteNav() {
       </div>
 
       {open ? (
-        <div id="mobile-menu" className="carbon-surface page-grid flex h-[calc(100svh-var(--nav-h))] flex-col justify-between pb-8 text-ash md:hidden">
+        <div id="mobile-menu" className="carbon-surface page-grid flex h-[calc(100svh-var(--nav-h))] flex-col justify-between pb-8 text-ash lg:hidden">
           <ul className="mt-4">
             {[...links, { href: "/account", label: "Account" }].map((l, i) => (
               <li key={l.href} className="border-b border-ash/12">
