@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContractAddress } from "@/components/contract-address";
 import { Wordmark } from "@/components/logo";
 import { SiteNav } from "@/components/site-nav";
 
@@ -48,6 +49,9 @@ export function SiteFrame({ children, flush = false }: { children: React.ReactNo
               ["/privacy", "Privacy"],
             ]}
           />
+        </div>
+        <div className="page-grid border-t border-hairline py-5">
+          <ContractAddress label="Contract Address" />
         </div>
         <div className="page-grid flex flex-col gap-2 border-t border-hairline py-5 sm:flex-row sm:justify-between">
           <p className="eyebrow">© Foundry</p>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ContractAddress } from "@/components/contract-address";
 import { CinematicMedia } from "@/components/foundry/cinematic-media";
 
 /** A handful of CSS embers rising off the pour. Decorative, off for reduced motion. */
@@ -67,6 +68,7 @@ export function Hero() {
               Explore Projects
             </Link>
           </form>
+          <ContractAddress className="mt-5" />
         </div>
       </div>
     </section>
