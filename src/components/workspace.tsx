@@ -164,7 +164,7 @@ export function Workspace({
       <div className="relative z-10">
       {/* Toolbar */}
       <div data-tone="charcoal" className="tone-charcoal relative -mt-[68px] border-b border-hairline bg-carbon/20! pt-[68px] backdrop-blur-[2px] lg:bg-carbon/45! lg:backdrop-blur-md">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden"><CinematicMedia slot="workshop" className="brightness-[1.2] saturate-[1.15]" /><div className="absolute inset-0 bg-gradient-to-b from-carbon/40 via-carbon/40 to-carbon/65" /></div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden"><CinematicMedia slot="workshop" className="brightness-[1.9] saturate-[1.2]" /><div className="absolute inset-0 bg-gradient-to-b from-carbon/60 via-carbon/60 to-carbon/80" /></div>
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-molten/70 via-molten/20 to-transparent" />
         <div className="page-grid relative flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
           <div className="min-w-0 flex-1 basis-56">
